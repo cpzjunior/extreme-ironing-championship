@@ -13,6 +13,8 @@
 | Criatividade | 15 | Qual técnica ainda não mostrei? |
 | Tempo | 10 | Já está bom o bastante? |
 
+![As cinco notas, o total e a classificação de uma prova](../media/images/result.png)
+
 Uma nota que não faz pergunta é só contabilidade. A qualidade vale mais porque, no fim, o esporte é passar
 roupa.
 
@@ -52,6 +54,8 @@ falta. Quando uma regra precisa de explicação fora do jogo, a tela é o lugar 
 
 As colocações dão 10, 8, 6, 5, 4, 3, 2 e 1 pontos. A soma das cinco provas decide o título.
 
+![A tela da temporada: provas à esquerda, classificação geral à direita](../media/images/championship.png)
+
 | Prova | Colocação exigida | O que há de novo |
 |---|---|---|
 | Floresta | 6 | O básico; sem plataformas móveis nem pedras |
@@ -66,6 +70,8 @@ um objetivo.
 
 No Freestyle, o último local sozinho vale 12 pontos. O lugar, a roupa e a regra especial completam até o máximo
 de 20: uma camiseta na floresta é fácil e vale pouco; um smoking na montanha, no caos, não é uma coisa nem outra.
+
+![Freestyle: cada escolha mostra os pontos de dificuldade que acrescenta](../media/images/freestyle-setup.png)
 
 ## Rivais que não jogam
 

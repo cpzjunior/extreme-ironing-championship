@@ -32,6 +32,23 @@ The game implements the concept "Extreme Ironing Championship: Flat Out Peril" f
 * Releases: `scripts/publish.ps1` (PowerShell 7) checks that `<Version>` matches `GameInfo.Version`, runs the tests and writes self-contained zips to `artifacts/release/<version>/`.
 * License: MIT (`LICENSE`). Contribution rules for agents: `CONTRIBUTING.ai.md`; for humans: `CONTRIBUTING.md` and `CONTRIBUTING.pt-BR.md`.
 
+## Media
+
+Screenshots are 1280x720 PNG files with the English interface. Videos are silent 60 fps MP4 files recorded in a Debug build.
+
+* `docs/media/images/main-menu.png`: Main menu.
+* `docs/media/images/forest-trick.png`: Forest: the first trick earns creativity.
+* `docs/media/images/water-fragile-platform.png`: Water: a fragile platform falls behind the athlete.
+* `docs/media/images/rocky-falling-rock.png`: Rocky: a rock is about to hit the climber.
+* `docs/media/images/urban-rooftops.png`: Urban: rooftops, rain and wind.
+* `docs/media/images/ironing-wave.png`: Ironing while a wave hits the station.
+* `docs/media/images/result.png`: The five scores and the ranking.
+* `docs/media/images/championship.png`: The season and the overall table.
+* `docs/media/images/freestyle-setup.png`: Building the performance in the Freestyle final.
+* `docs/media/videos/video-20261224-203405.mp4`: Forest: a complete event, from the course to the judges (1:15). Cover: `docs/media/images/video-forest.png`.
+* `docs/media/videos/video-20261224-203529.mp4`: Water: the course in the storm (0:34). Cover: `docs/media/images/video-water.png`.
+* `docs/media/videos/video-20261224-203730.mp4`: Rocky: the climb among falling rocks (1:01). Cover: `docs/media/images/video-rocky.png`.
+
 ## Content Index
 
 Each entry provides `slug` (canonical chapter identifier), `topics` (retrieval terms), `thesis` (central idea) and `source` (path). Open the chapter `README.ai.md` for deeper context.

@@ -35,6 +35,38 @@ it is built this way.
   for shake, sway, flashes and weather; and a progress reset.
 - **No art or sound files:** everything is drawn with shapes and synthesized in code.
 
+## Screenshots
+
+<table>
+<tr>
+<td align="center"><img src="docs/media/images/main-menu.png" alt="Main menu"><br><sub>Main menu</sub></td>
+<td align="center"><img src="docs/media/images/forest-trick.png" alt="Forest: the first trick earns creativity"><br><sub>Forest: the first trick earns creativity</sub></td>
+<td align="center"><img src="docs/media/images/water-fragile-platform.png" alt="Water: a fragile platform falls behind the athlete"><br><sub>Water: a fragile platform falls behind the athlete</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/images/rocky-falling-rock.png" alt="Rocky: a rock is about to hit the climber"><br><sub>Rocky: a rock is about to hit the climber</sub></td>
+<td align="center"><img src="docs/media/images/urban-rooftops.png" alt="Urban: rooftops, rain and wind"><br><sub>Urban: rooftops, rain and wind</sub></td>
+<td align="center"><img src="docs/media/images/ironing-wave.png" alt="Ironing while a wave hits the station"><br><sub>Ironing while a wave hits the station</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/images/result.png" alt="The five scores and the ranking"><br><sub>The five scores and the ranking</sub></td>
+<td align="center"><img src="docs/media/images/championship.png" alt="The season and the overall table"><br><sub>The season and the overall table</sub></td>
+<td align="center"><img src="docs/media/images/freestyle-setup.png" alt="Building the performance in the Freestyle final"><br><sub>Building the performance in the Freestyle final</sub></td>
+</tr>
+</table>
+
+## Videos
+
+<table>
+<tr>
+<td align="center"><a href="docs/media/videos/video-20261224-203405.mp4"><img src="docs/media/images/video-forest.png" alt="Forest: a complete event, from the course to the judges (1:15)"></a><br><sub>▶ Forest: a complete event, from the course to the judges (1:15)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-203529.mp4"><img src="docs/media/images/video-water.png" alt="Water: the course in the storm (0:34)"></a><br><sub>▶ Water: the course in the storm (0:34)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-203730.mp4"><img src="docs/media/images/video-rocky.png" alt="Rocky: the climb among falling rocks (1:01)"></a><br><sub>▶ Rocky: the climb among falling rocks (1:01)</sub></td>
+</tr>
+</table>
+
+Click a picture to open the video. The videos have no sound; they were recorded with F3 in a Debug build.
+
 ## Requirements
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)

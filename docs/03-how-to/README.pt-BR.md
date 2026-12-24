@@ -89,6 +89,10 @@ falha quando a diferença passa de 6 pontos.
 - **F3** inicia e encerra um MP4 em `Vídeos/Extreme Ironing Championship/`. Um ponto vermelho pisca durante
   a gravação; ele não aparece no vídeo.
 
+Uma gravação fica assim (clique para abrir o vídeo):
+
+[![Capa do vídeo da Floresta](../media/images/video-forest.png)](../media/videos/video-20261224-203405.mp4)
+
 Vídeos precisam do ffmpeg no `PATH`. No Windows: `winget install Gyan.FFmpeg`; depois reabra o terminal e a
 IDE, porque eles mantêm o `PATH` antigo. Encerre com F3 ou fechando a janela. Matar o processo com o botão
 Stop do depurador pode deixar um arquivo quebrado.

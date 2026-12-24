@@ -15,3 +15,5 @@ Platforms are one-way. Landing is a swept test: feet above the surface before th
 `Cloth` is a 16x10 grid of 40-unit cells with crease, heat, stubborn and burned values; quality = smoothness - 2.5 x burned share. `IroningStation` moves the iron (430 units/s, drift scaled by wobble x (1 - 0.6 x stability)), manages 3.5 s of steam, 0.9 s poses that require a pressed iron, and jolts announced 0.9 s ahead.
 
 Fragile platforms crack on landing, fall after `CrumbleSeconds` 1.2 and return after `RebuildSeconds` 3.4 (both from the crack); `IPerformanceView.CrackedFor(index)` exposes the state. Generator rules: never a station, never after a climb or rope, never two in a row, and the next platform is still, solid and reached by a plain jump. `FragileChance`: Forest 0, Water 0.3, Rocky 0.4, Urban 0.35, Freestyle at least 0.25. Wind is multiplied by `Weather.HeightFactor(y)`, from 1 to 1.5 at 1200 units above the start.
+
+Images: `docs/media/images/rocky-falling-rock.png` (a rock about to hit a climber); `docs/media/images/water-fragile-platform.png` (a fragile platform falling, with a dashed line where it will return).

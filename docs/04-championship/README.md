@@ -13,6 +13,8 @@
 | Creativity | 15 | Which technique have I not shown yet? |
 | Time | 10 | Is it good enough already? |
 
+![The five scores, the total and the ranking of an event](../media/images/result.png)
+
 A score that asks no question is only bookkeeping. Quality is worth the most because, in the end, the
 sport is ironing.
 
@@ -53,6 +55,8 @@ When a rule needs an explanation outside the game, the screen is where to fix it
 
 Places give 10, 8, 6, 5, 4, 3, 2 and 1 points. The sum of the five events decides the title.
 
+![The season screen: events on the left, overall table on the right](../media/images/championship.png)
+
 | Event | Place needed | What is new |
 |---|---|---|
 | Forest | 6 | The basics; no moving platforms or rocks |
@@ -67,6 +71,8 @@ and the bar to **win** is high: a newcomer sees the whole game, and a veteran st
 In Freestyle, the last station alone is worth 12 points. The place, the garment and the special rule add
 up to the maximum of 20: a T-shirt in the forest is easy and cheap; a tuxedo on the mountain, in chaos, is
 neither.
+
+![Freestyle: each choice shows the difficulty points it adds](../media/images/freestyle-setup.png)
 
 ## Rivals who do not play
 

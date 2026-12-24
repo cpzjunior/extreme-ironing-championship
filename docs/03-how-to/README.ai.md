@@ -14,3 +14,5 @@ Paths are relative to `src/ExtremeIroningChampionship/`. Menus list whole enums,
 * Capture: F2 writes a PNG to Pictures/Extreme Ironing Championship; F3 toggles an MP4 in Videos/Extreme Ironing Championship through an external ffmpeg on the PATH (`winget install Gyan.FFmpeg`, then reopen terminals and the IDE). Videos are silent. Killing the process can leave a broken MP4. Implementation: `Rendering/FrameCapture.cs`.
 * Debug builds: F8 autopilot (`CpuController` with skill 0.9), F9 winning score, F10 losing score, all through the normal `PerformanceOver` event.
 * Release: equal `<Version>` and `GameInfo.Version`, then `scripts/publish.ps1` with PowerShell 7; default runtimes win-x64 and linux-x64; output in `artifacts/release/<version>/` with SHA-256 hashes.
+
+Images: `docs/media/images/video-forest.png` (cover of `docs/media/videos/video-20261224-203405.mp4`, a complete Forest event recorded with F3).

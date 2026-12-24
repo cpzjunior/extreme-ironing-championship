@@ -89,6 +89,10 @@ After changing the physics, the rules or the CPU, compare the averages with
 - **F3** starts and stops an MP4 in `Videos/Extreme Ironing Championship/`. A red dot blinks while
   recording; it does not appear in the video.
 
+This is what a recording looks like (click to open the video):
+
+[![Cover of the Forest video](../media/images/video-forest.png)](../media/videos/video-20261224-203405.mp4)
+
 Videos need ffmpeg on the `PATH`. On Windows: `winget install Gyan.FFmpeg`, then reopen the terminal and
 the IDE, because they keep the old `PATH`. Stop with F3 or by closing the window. Killing the process
 with the debugger's Stop button can leave a broken file.

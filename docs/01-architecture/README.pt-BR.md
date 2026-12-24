@@ -95,6 +95,8 @@ aproxima e a imagem balança, mas nenhum código de desenho sabe disso: tudo é 
 resultado. A roupa usa o mesmo truque. `IroningView` trabalha em unidades de tecido, e uma matriz a coloca na tela.
 O mouse precisa da conversão inversa, que um teste compara com a primeira.
 
+![A estação inclina enquanto uma onda passa; a roupa segue a própria matriz](../media/images/ironing-wave.png)
+
 ## Atmosfera sem lista de partículas
 
 `Atmosphere` desenha chuva, neve, folhas, pássaros, tráfego e relâmpagos. Nada disso fica guardado. Cada gota calcula o

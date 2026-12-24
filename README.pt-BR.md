@@ -34,6 +34,38 @@ foi feito assim.
   tremor, balanço, clarões e clima; e apagar o progresso.
 - **Sem arquivos de arte ou som:** tudo é desenhado com formas e sintetizado em código.
 
+## Capturas de tela
+
+<table>
+<tr>
+<td align="center"><img src="docs/media/images/main-menu.png" alt="Menu principal"><br><sub>Menu principal</sub></td>
+<td align="center"><img src="docs/media/images/forest-trick.png" alt="Floresta: a primeira manobra vale criatividade"><br><sub>Floresta: a primeira manobra vale criatividade</sub></td>
+<td align="center"><img src="docs/media/images/water-fragile-platform.png" alt="Água: uma plataforma frágil cai atrás do atleta"><br><sub>Água: uma plataforma frágil cai atrás do atleta</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/images/rocky-falling-rock.png" alt="Rocha: uma pedra prestes a atingir o atleta"><br><sub>Rocha: uma pedra prestes a atingir o atleta</sub></td>
+<td align="center"><img src="docs/media/images/urban-rooftops.png" alt="Urbana: telhados, chuva e vento"><br><sub>Urbana: telhados, chuva e vento</sub></td>
+<td align="center"><img src="docs/media/images/ironing-wave.png" alt="Passadoria enquanto uma onda atinge a estação"><br><sub>Passadoria enquanto uma onda atinge a estação</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/images/result.png" alt="As cinco notas e a classificação"><br><sub>As cinco notas e a classificação</sub></td>
+<td align="center"><img src="docs/media/images/championship.png" alt="A temporada e a classificação geral"><br><sub>A temporada e a classificação geral</sub></td>
+<td align="center"><img src="docs/media/images/freestyle-setup.png" alt="Montando a apresentação na final Freestyle"><br><sub>Montando a apresentação na final Freestyle</sub></td>
+</tr>
+</table>
+
+## Vídeos
+
+<table>
+<tr>
+<td align="center"><a href="docs/media/videos/video-20261224-203405.mp4"><img src="docs/media/images/video-forest.png" alt="Floresta: uma prova completa, do percurso aos juízes (1:15)"></a><br><sub>▶ Floresta: uma prova completa, do percurso aos juízes (1:15)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-203529.mp4"><img src="docs/media/images/video-water.png" alt="Água: o percurso na tempestade (0:34)"></a><br><sub>▶ Água: o percurso na tempestade (0:34)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-203730.mp4"><img src="docs/media/images/video-rocky.png" alt="Rocha: a escalada entre pedras (1:01)"></a><br><sub>▶ Rocha: a escalada entre pedras (1:01)</sub></td>
+</tr>
+</table>
+
+Clique em uma imagem para abrir o vídeo. Os vídeos não têm som; foram gravados com F3 em um build Debug.
+
 ## Requisitos
 
 - [SDK do .NET 10](https://dotnet.microsoft.com/download)

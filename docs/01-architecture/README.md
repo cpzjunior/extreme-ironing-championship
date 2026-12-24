@@ -94,6 +94,8 @@ and the picture sways, but no drawing code knows about it: everything is drawn s
 changes the result. The garment uses the same trick. `IroningView` works in cloth units, and one matrix
 puts it on the screen. The mouse needs the opposite conversion, which a test compares with the first one.
 
+![The station leans while a wave passes; the garment stays aligned with its own matrix](../media/images/ironing-wave.png)
+
 ## Atmosphere without a particle list
 
 `Atmosphere` draws rain, snow, leaves, birds, traffic and lightning. None of them is stored anywhere. Each

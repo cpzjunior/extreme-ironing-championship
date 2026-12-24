@@ -73,10 +73,14 @@ For a wall of 300 units: 370 / 380 + 300 / 150 + 1 = 3.97 s. The first version u
 rock storm. The CPU got stuck at the foot of the walls, and it was right: nobody could climb them.
 `FairRockPeriod` now guarantees the window, and a test proves it.
 
+![A rock falls towards a climber who started too late](../media/images/rocky-falling-rock.png)
+
 ## Platforms that give up
 
 Some platforms have orange edges. They crack at the first touch, fall after 1.2 s and return 3.4 s after the
 crack. The widest one takes 220 / 270 = 0.8 s to cross, so there is time to run, but not to think twice.
+
+![The pieces of a fragile platform fall; a dashed line marks where it will return](../media/images/water-fragile-platform.png)
 
 Danger must be fair, so the generator follows three rules:
 

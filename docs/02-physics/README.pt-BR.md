@@ -73,10 +73,14 @@ Para uma parede de 300 unidades: 370 / 380 + 300 / 150 + 1 = 3,97 s. A primeira 
 na chuva de pedras. A CPU ficava presa ao pé das paredes, e tinha razão: ninguém conseguiria subir.
 `FairRockPeriod` agora garante a janela, e um teste prova isso.
 
+![Uma pedra cai na direção de um atleta que começou tarde demais](../media/images/rocky-falling-rock.png)
+
 ## Plataformas que cedem
 
 Algumas plataformas têm bordas laranja. Elas racham no primeiro toque, caem depois de 1,2 s e voltam 3,4 s depois da
 rachadura. A mais larga leva 220 / 270 = 0,8 s para atravessar, então há tempo para correr, mas não para pensar duas vezes.
+
+![Os pedaços de uma plataforma frágil caem; uma linha tracejada marca onde ela voltará](../media/images/water-fragile-platform.png)
 
 O perigo precisa ser justo, então o gerador segue três regras:
 
