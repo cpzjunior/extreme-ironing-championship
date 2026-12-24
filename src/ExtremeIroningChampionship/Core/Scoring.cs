@@ -31,6 +31,41 @@ public readonly record struct ScoreCard(float Quality, float Difficulty, float S
 }
 
 /// <summary>
+/// The different techniques shown in an event. Six yes-or-no answers fit in the bits of a
+/// number, which can be copied and compared like any value.
+/// </summary>
+/// <param name="Mask">One bit per technique: tricks first, then poses.</param>
+public readonly record struct TechniquesShown(int Mask)
+{
+    /// <summary>Number of techniques: three tricks and three poses.</summary>
+    public const int Total = 6;
+
+    private const int TrickCount = 3;
+
+    /// <summary>All of them.</summary>
+    public static TechniquesShown All { get; } = new((1 << Total) - 1);
+
+    /// <summary>How many different techniques were shown.</summary>
+    public int Count => System.Numerics.BitOperations.PopCount((uint)Mask);
+
+    /// <summary>True if the trick was landed.</summary>
+    /// <param name="kind">The trick.</param>
+    public bool Has(TrickKind kind) => (Mask & (1 << (int)kind)) != 0;
+
+    /// <summary>True if the pose was held.</summary>
+    /// <param name="kind">The pose.</param>
+    public bool Has(PoseKind kind) => (Mask & (1 << (TrickCount + (int)kind))) != 0;
+
+    /// <summary>The same techniques plus a trick.</summary>
+    /// <param name="kind">The trick.</param>
+    public TechniquesShown With(TrickKind kind) => new(Mask | (1 << (int)kind));
+
+    /// <summary>The same techniques plus a pose.</summary>
+    /// <param name="kind">The pose.</param>
+    public TechniquesShown With(PoseKind kind) => new(Mask | (1 << (TrickCount + (int)kind)));
+}
+
+/// <summary>
 /// Collects what the judges like during the event. Repeating the same trick is worth half every
 /// time, so a varied show always beats a repeated one.
 /// </summary>
@@ -49,7 +84,7 @@ public sealed class StyleJudge
     public const float StumblePenalty = 1f;
 
     /// <summary>Creativity points of each different trick or pose (six in total).</summary>
-    public const float TechniquePoints = ScoreCard.MaxCreativity / 6f;
+    public const float TechniquePoints = ScoreCard.MaxCreativity / TechniquesShown.Total;
 
     private readonly Dictionary<TrickKind, int> _tricks = new();
     private readonly Dictionary<PoseKind, int> _poses = new();
@@ -59,7 +94,10 @@ public sealed class StyleJudge
     public float Style => Math.Clamp(_style, 0f, ScoreCard.MaxStyle);
 
     /// <summary>Creativity score so far.</summary>
-    public float Creativity => (_tricks.Count + _poses.Count) * TechniquePoints;
+    public float Creativity => Techniques.Count * TechniquePoints;
+
+    /// <summary>Different techniques shown so far.</summary>
+    public TechniquesShown Techniques { get; private set; }
 
     /// <summary>How many tricks were landed.</summary>
     public int TricksLanded { get; private set; }
@@ -69,11 +107,11 @@ public sealed class StyleJudge
 
     /// <summary>True if the trick has already been landed in this event.</summary>
     /// <param name="kind">The trick.</param>
-    public bool HasShown(TrickKind kind) => _tricks.ContainsKey(kind);
+    public bool HasShown(TrickKind kind) => Techniques.Has(kind);
 
     /// <summary>True if the pose has already been held in this event.</summary>
     /// <param name="kind">The pose.</param>
-    public bool HasShown(PoseKind kind) => _poses.ContainsKey(kind);
+    public bool HasShown(PoseKind kind) => Techniques.Has(kind);
 
     /// <summary>Counts a landed trick.</summary>
     /// <param name="kind">Which trick.</param>
@@ -81,6 +119,7 @@ public sealed class StyleJudge
     public float LandTrick(TrickKind kind)
     {
         TricksLanded++;
+        Techniques = Techniques.With(kind);
         return Reward(_tricks, kind, TrickPoints);
     }
 
@@ -90,6 +129,7 @@ public sealed class StyleJudge
     public float HoldPose(PoseKind kind)
     {
         PosesHeld++;
+        Techniques = Techniques.With(kind);
         return Reward(_poses, kind, PosePoints);
     }
 

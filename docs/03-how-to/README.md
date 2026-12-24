@@ -33,7 +33,8 @@ courses possible.
 
 1. Add a value to `Scenery` and its rules to `RulesCatalog.ForScenery`.
 2. Add its colors to `SceneryPalette.Of`.
-3. Draw it in `WorldArt`: distant layer, support and platform.
+3. Draw it in `WorldArt`: distant layer, support and platform. Give it weather and a jolt in `Atmosphere`, a
+   sound in `AmbienceSynth.Render` and an altitude in `PerformanceHud.DrawAltitude`.
 4. Add `scenery.<Name>` and `jolt.<Name>` (the warning of its jolts).
 
 For a new championship event, add also a value to `Discipline`, a line to `RulesCatalog.For`, the place

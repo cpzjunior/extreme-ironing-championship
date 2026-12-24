@@ -39,6 +39,9 @@ public sealed record EventRules
     /// <summary>True if moving platforms go up and down (elevators) instead of sideways only.</summary>
     public bool Elevators { get; init; }
 
+    /// <summary>Chance of a platform cracking and falling after the athlete lands on it.</summary>
+    public float FragileChance { get; init; }
+
     /// <summary>Gentle up and down floating of every platform, in units (water).</summary>
     public float Bobbing { get; init; }
 
@@ -137,21 +140,21 @@ public static class RulesCatalog
         {
             Discipline = Discipline.Water, Scenery = Scenery.Water, Garment = GarmentKind.TShirt,
             Links = 21, GapFactor = 0.62f, ClimbChance = 0.1f, RopeChance = 0.12f,
-            MovingChance = 0.45f, MovingRange = 45f, Bobbing = 10f,
+            MovingChance = 0.45f, MovingRange = 45f, Bobbing = 10f, FragileChance = 0.3f,
             Wobble = 0.55f, JoltInterval = 6.5f, ParSeconds = 72f, LimitSeconds = 240f,
         },
         Scenery.Rocky => new EventRules
         {
             Discipline = Discipline.Rocky, Scenery = Scenery.Rocky, Garment = GarmentKind.DressShirt,
             Links = 18, GapFactor = 0.68f, ClimbChance = 0.42f, RopeChance = 0.1f,
-            StaminaSeconds = 3.6f, RockPeriod = 4.2f,
+            StaminaSeconds = 3.6f, RockPeriod = 4.2f, FragileChance = 0.4f,
             Wobble = 0.5f, JoltInterval = 7f, ParSeconds = 78f, LimitSeconds = 255f,
         },
         Scenery.Urban => new EventRules
         {
             Discipline = Discipline.Urban, Scenery = Scenery.Urban, Garment = GarmentKind.SilkDress,
             Links = 25, GapFactor = 0.82f, ClimbChance = 0.2f, RopeChance = 0.15f,
-            MovingChance = 0.4f, MovingRange = 60f, Elevators = true, StaminaSeconds = 5f, Wind = 160f,
+            MovingChance = 0.4f, MovingRange = 60f, Elevators = true, StaminaSeconds = 5f, Wind = 160f, FragileChance = 0.35f,
             Wobble = 0.65f, JoltInterval = 5.5f, ParSeconds = 80f, LimitSeconds = 255f,
         },
         _ => new EventRules
@@ -178,6 +181,7 @@ public static class RulesCatalog
             Garment = garment,
             Links = 24,
             GapFactor = MathF.Max(place.GapFactor, 0.78f),
+            FragileChance = MathF.Max(place.FragileChance, 0.25f),
             Wobble = MathF.Max(place.Wobble, 0.6f),
             JoltInterval = MathF.Min(place.JoltInterval, 5.5f),
             StationDifficultyScale = 0.6f,

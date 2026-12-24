@@ -4,7 +4,7 @@ Paths are relative to `src/ExtremeIroningChampionship/`. Menus list whole enums,
 
 * Garment: `GarmentKind`, `GarmentTraits.Of`, `IroningView.GarmentColor` and optional `DrawDetails`, `RulesCatalog.GarmentBonus`, texts `garment.X` and `garment.X.help`.
 * Special rule: `EventModifier`, `EventRules.Apply` (returns `this with {...}`), `RulesCatalog.ModifierBonus`, texts `modifier.X` and `modifier.X.help`. `CourseTests` runs every modifier on every scenery.
-* Scenery: `Scenery`, `RulesCatalog.ForScenery` and `SceneryBonus`, `SceneryPalette.Of`, `WorldArt` (layer, support, platform), texts `scenery.X` and `jolt.X`.
+* Scenery: `Scenery`, `RulesCatalog.ForScenery` and `SceneryBonus`, `SceneryPalette.Of`, `WorldArt` (layer, support, platform), `Atmosphere` (weather, jolt), `AmbienceSynth.Render`, `PerformanceHud.DrawAltitude`, texts `scenery.X` and `jolt.X`.
 * Championship event: additionally `Discipline`, `RulesCatalog.For`, `ChampionshipProgress.PlaceNeeded`, `RivalCatalog.ExpectedScore`, texts `discipline.X` and `discipline.X.text`.
 * Trick: `TrickKind`, `Performance.StepTrick`, `AthleteArt.Draw`, `StyleJudge.TechniquePoints` divisor (six techniques), text `trick.X`. Poses are analogous with `PoseKind` and `IroningStation.UpdatePose`.
 * Rival: `RivalCatalog.All` ordered by skill, `ChampionshipProgress.PointsByPlace` (one entry per place), texts `rival.Id.intro`, `.win` (rival ahead) and `.lose`. Fictional people only.

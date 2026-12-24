@@ -32,6 +32,7 @@ public sealed class GameServices
     /// <param name="localizer">Translations.</param>
     /// <param name="audio">Sound effects.</param>
     /// <param name="music">Menu music.</param>
+    /// <param name="ambience">Sound of the places.</param>
     /// <param name="renderer">Drawing.</param>
     /// <param name="input">Input snapshot.</param>
     /// <param name="scenes">Scene state machine.</param>
@@ -46,6 +47,7 @@ public sealed class GameServices
         Localizer localizer,
         AudioService audio,
         MusicService music,
+        AmbienceService ambience,
         Renderer renderer,
         InputState input,
         SceneManager scenes)
@@ -60,6 +62,7 @@ public sealed class GameServices
         Localizer = localizer;
         Audio = audio;
         Music = music;
+        Ambience = ambience;
         Renderer = renderer;
         Input = input;
         Scenes = scenes;
@@ -83,6 +86,9 @@ public sealed class GameServices
 
     /// <summary>Menu music.</summary>
     public MusicService Music { get; }
+
+    /// <summary>Sound of the places during events.</summary>
+    public AmbienceService Ambience { get; }
 
     /// <summary>Drawing.</summary>
     public Renderer Renderer { get; }
@@ -119,6 +125,7 @@ public sealed class GameServices
         Settings.SfxVolume = Math.Clamp(sfx, 0, GameSettings.MaxVolume);
         Audio.ApplySettings(Settings);
         Music.ApplySettings(Settings);
+        Ambience.ApplySettings(Settings);
         SaveSettings();
     }
 
@@ -140,7 +147,7 @@ public sealed class GameServices
     }
 
     /// <summary>Turns motion effects on or off and saves it.</summary>
-    /// <param name="enabled">True to enable screen shake and flashes.</param>
+    /// <param name="enabled">True to enable shake, sway, flashes and weather.</param>
     public void SetVisualEffects(bool enabled)
     {
         Settings.VisualEffects = enabled;

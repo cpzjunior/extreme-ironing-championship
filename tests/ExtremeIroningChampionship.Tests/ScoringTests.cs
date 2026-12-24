@@ -28,6 +28,23 @@ public class ScoringTests
     }
 
     [Fact]
+    public void Techniques_remember_what_was_shown_and_what_is_missing()
+    {
+        var judge = new StyleJudge();
+        judge.LandTrick(TrickKind.Somersault);
+        judge.LandTrick(TrickKind.Somersault);
+        judge.HoldPose(PoseKind.Bow);
+
+        // Same number inside both enums must not be confused: Somersault is 1 and so is Flamingo.
+        Assert.True(judge.Techniques.Has(TrickKind.Somersault));
+        Assert.True(judge.Techniques.Has(PoseKind.Bow));
+        Assert.False(judge.Techniques.Has(TrickKind.BoardSurf));
+        Assert.False(judge.Techniques.Has(PoseKind.Flamingo));
+        Assert.Equal(2, judge.Techniques.Count);
+        Assert.Equal(2 * StyleJudge.TechniquePoints, judge.Creativity);
+    }
+
+    [Fact]
     public void Creativity_is_full_with_every_trick_and_pose()
     {
         var judge = new StyleJudge();
@@ -42,6 +59,7 @@ public class ScoringTests
         }
 
         Assert.Equal(ScoreCard.MaxCreativity, judge.Creativity);
+        Assert.Equal(TechniquesShown.All, judge.Techniques);
     }
 
     [Fact]

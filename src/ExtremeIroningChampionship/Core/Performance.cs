@@ -32,6 +32,7 @@ public enum PerformancePhase
 /// <param name="Poses">Poses held.</param>
 /// <param name="Smoothness">Smoothness of the garment, from 0 to 1.</param>
 /// <param name="BurnedShare">Share of the garment that is burned, from 0 to 1.</param>
+/// <param name="Techniques">Different techniques shown, which make up the creativity score.</param>
 public sealed record PerformanceResult(
     ScoreCard Score,
     StationRisk? Station,
@@ -40,7 +41,8 @@ public sealed record PerformanceResult(
     int Tricks,
     int Poses,
     float Smoothness,
-    float BurnedShare);
+    float BurnedShare,
+    TechniquesShown Techniques = default);
 
 /// <summary>What controllers may see of an event. Read-only, so a controller can only act through commands.</summary>
 public interface IPerformanceView
@@ -59,6 +61,13 @@ public interface IPerformanceView
 
     /// <summary>Seconds since the scene started: moves platforms, rocks and wind. Penalties are not included.</summary>
     float WorldTime { get; }
+
+    /// <summary>
+    /// Seconds since a fragile platform cracked, or null if it is whole. It falls after
+    /// <see cref="Performance.CrumbleSeconds"/> and is whole again after <see cref="Performance.RebuildSeconds"/>.
+    /// </summary>
+    /// <param name="platform">Index of the platform.</param>
+    float? CrackedFor(int platform);
 
     /// <summary>Tricks and poses shown so far.</summary>
     StyleJudge Judge { get; }
@@ -85,12 +94,23 @@ public sealed class Performance : IPerformanceView
     /// <summary>Seconds a trick takes.</summary>
     public const float TrickSeconds = 0.42f;
 
+    /// <summary>Seconds between the crack and the fall of a fragile platform.</summary>
+    public const float CrumbleSeconds = 1.2f;
+
+    /// <summary>Seconds after the crack until a fragile platform is back.</summary>
+    public const float RebuildSeconds = 3.4f;
+
+    /// <summary>Below this distance from the last safe platform, a fall can no longer be saved.</summary>
+    public const float PlummetDistance = 380f;
+
+    /// <summary>The fall ends here: deep enough to look down, short enough not to bore.</summary>
+    public const float FallDistance = 720f;
+
     private const float GroundResponse = 14f;
     private const float AirResponse = 7f;
     private const float CoyoteSeconds = 0.1f;
     private const float JumpBufferSeconds = 0.12f;
     private const float JumpCutFactor = 0.45f;
-    private const float FallDistance = 380f;
     private const float StaminaRecoveryPerSecond = 0.9f;
     private const float DazeSeconds = 0.45f;
     private const float RockImmunitySeconds = 1.2f;
@@ -99,7 +119,8 @@ public sealed class Performance : IPerformanceView
     private readonly IEventBus _events;
     private readonly Random _random;
     private readonly Course _course;
-    private int _lastPlatform;
+    private readonly float?[] _cracked;
+    private readonly bool[] _broken;
     private float _countdown = CountdownSeconds;
     private float _coyote;
     private float _jumpBuffer;
@@ -118,6 +139,9 @@ public sealed class Performance : IPerformanceView
         Rules = rules;
         _events = events;
         _course = CourseGenerator.Generate(rules, seed);
+
+        _cracked = new float?[_course.Platforms.Count];
+        _broken = new bool[_course.Platforms.Count];
 
         // A separate stream, so changing the course generator does not change the garment.
         _random = new Random(seed ^ 0x5EED);
@@ -154,6 +178,12 @@ public sealed class Performance : IPerformanceView
     /// <summary>Time on the clock, penalties included.</summary>
     public float Clock { get; private set; }
 
+    /// <summary>Index of the solid platform where the athlete returns after a fall.</summary>
+    public int LastSafePlatform { get; private set; }
+
+    /// <summary>True while the athlete falls into the abyss, with no way back.</summary>
+    public bool IsPlummeting { get; private set; }
+
     /// <summary>Falls so far.</summary>
     public int Falls { get; private set; }
 
@@ -165,6 +195,9 @@ public sealed class Performance : IPerformanceView
 
     /// <summary>Score if the event ended now, for the display and for tests.</summary>
     public ScoreCard CurrentScore => Scoring.Evaluate(Rules, _chosen, Station?.Cloth, Judge, Clock);
+
+    /// <inheritdoc />
+    public float? CrackedFor(int platform) => WorldTime - _cracked[platform];
 
     /// <summary>Advances the event by one fixed step.</summary>
     /// <param name="command">What the athlete wants to do.</param>
@@ -223,7 +256,7 @@ public sealed class Performance : IPerformanceView
         }
 
         var score = win ? new ScoreCard(39f, 20f, 15f, 15f, 10f) : new ScoreCard(2f, 1f, 0f, 0f, 0f);
-        End(new PerformanceResult(score, StationRisk.Safe, Clock, Falls, Judge.TricksLanded, Judge.PosesHeld, win ? 1f : 0.05f, 0f));
+        End(new PerformanceResult(score, StationRisk.Safe, Clock, Falls, Judge.TricksLanded, Judge.PosesHeld, win ? 1f : 0.05f, 0f, win ? TechniquesShown.All : default));
     }
 
     /// <summary>Moves the athlete along the course.</summary>
@@ -247,6 +280,13 @@ public sealed class Performance : IPerformanceView
             return;
         }
 
+        StepFragilePlatforms();
+        if (IsPlummeting)
+        {
+            StepPlummet(dt);
+            return;
+        }
+
         CarryWithPlatform(previousTime);
         CheckRocks();
 
@@ -259,7 +299,53 @@ public sealed class Performance : IPerformanceView
             StepRunAndJump(command, previousTime, dt);
         }
 
-        if (athlete.Position.Y > _course.Platforms[_lastPlatform].LeftAt(WorldTime).Y + FallDistance)
+        if (athlete.Position.Y > _course.Platforms[LastSafePlatform].LeftAt(WorldTime).Y + PlummetDistance)
+        {
+            IsPlummeting = true;
+            athlete.Trick = null;
+            _events.Publish(new Plummeting(athlete.Position));
+        }
+    }
+
+    /// <summary>Drops the platforms whose time is up and brings back the ones that fell long ago.</summary>
+    private void StepFragilePlatforms()
+    {
+        for (var i = 0; i < _cracked.Length; i++)
+        {
+            if (_cracked[i] is not { } since)
+            {
+                continue;
+            }
+
+            var elapsed = WorldTime - since;
+            if (elapsed >= RebuildSeconds)
+            {
+                _cracked[i] = null;
+            }
+            else if (elapsed >= CrumbleSeconds && !_broken[i])
+            {
+                _broken[i] = true;
+                if (Athlete.StandingOn == i)
+                {
+                    // Coyote time still applies: a quick jump at the last moment is a great escape.
+                    Athlete.StandingOn = null;
+                }
+
+                _events.Publish(new PlatformBroke(i));
+            }
+
+            _broken[i] &= _cracked[i] is not null;
+        }
+    }
+
+    /// <summary>The last part of a fall: no control, no landing, only a very good view.</summary>
+    private void StepPlummet(float dt)
+    {
+        var velocity = Athlete.Velocity;
+        velocity.Y = MathF.Min(Athlete.TerminalSpeed, velocity.Y + Athlete.Gravity * Rules.GravityScale * dt);
+        Athlete.Velocity = velocity;
+        Athlete.Position += velocity * dt;
+        if (Athlete.Position.Y > _course.Platforms[LastSafePlatform].LeftAt(WorldTime).Y + FallDistance)
         {
             Fall();
         }
@@ -305,7 +391,7 @@ public sealed class Performance : IPerformanceView
         else
         {
             _coyote = MathF.Max(0f, _coyote - dt);
-            velocity.X += Weather.WindAt(WorldTime, Rules.Wind) * dt;
+            velocity.X += Weather.WindAt(WorldTime, Rules.Wind) * Weather.HeightFactor(athlete.Position.Y) * dt;
             velocity.Y = MathF.Min(Athlete.TerminalSpeed, velocity.Y + Athlete.Gravity * Rules.GravityScale * dt);
 
             // Letting go early makes a short hop. Tricks keep the full jump.
@@ -356,8 +442,9 @@ public sealed class Performance : IPerformanceView
         {
             var kind = athlete.Trick.Value;
             athlete.Trick = null;
+            var isNew = !Judge.HasShown(kind);
             var points = Judge.LandTrick(kind);
-            _events.Publish(new TrickLanded(kind, points, athlete.Position));
+            _events.Publish(new TrickLanded(kind, points, athlete.Position, isNew));
         }
     }
 
@@ -391,7 +478,7 @@ public sealed class Performance : IPerformanceView
             var platform = _course.Platforms[i];
             var before = platform.LeftAt(previousTime).Y;
             var now = platform.LeftAt(WorldTime).Y;
-            if (from.Y > before + 0.5f || athlete.Position.Y < now || !IsAbove(platform, athlete.Position.X))
+            if (_broken[i] || from.Y > before + 0.5f || athlete.Position.Y < now || !IsAbove(platform, athlete.Position.X))
             {
                 continue;
             }
@@ -416,7 +503,20 @@ public sealed class Performance : IPerformanceView
         athlete.Position = athlete.Position with { Y = y };
         athlete.Velocity = athlete.Velocity with { Y = 0f };
         athlete.StandingOn = index;
-        _lastPlatform = index;
+        if (_course.Platforms[index].IsFragile)
+        {
+            if (_cracked[index] is null)
+            {
+                _cracked[index] = WorldTime;
+                _events.Publish(new PlatformCracked(index));
+            }
+        }
+        else
+        {
+            // Only solid platforms are safe places to return to after a fall.
+            LastSafePlatform = index;
+        }
+
         _events.Publish(new Landed(athlete.Position, speed));
 
         if (athlete.Trick is not null)
@@ -577,11 +677,12 @@ public sealed class Performance : IPerformanceView
     {
         var position = Athlete.Position;
         Falls++;
+        IsPlummeting = false;
         _penalties += FallPenaltySeconds;
         Clock += FallPenaltySeconds;
-        Athlete.Position = _course.Platforms[_lastPlatform].CenterAt(WorldTime);
+        Athlete.Position = _course.Platforms[LastSafePlatform].CenterAt(WorldTime);
         Athlete.Velocity = Vector2.Zero;
-        Athlete.StandingOn = _lastPlatform;
+        Athlete.StandingOn = LastSafePlatform;
         Athlete.Climbing = null;
         Athlete.Trick = null;
         Athlete.Stamina = 1f;
@@ -654,7 +755,8 @@ public sealed class Performance : IPerformanceView
 
         if (step.PoseCompleted is { } pose)
         {
-            _events.Publish(new PoseHeld(pose, Judge.HoldPose(pose)));
+            var isNew = !Judge.HasShown(pose);
+            _events.Publish(new PoseHeld(pose, Judge.HoldPose(pose), isNew));
         }
 
         if (command.FinishPressed)
@@ -675,7 +777,8 @@ public sealed class Performance : IPerformanceView
             Judge.TricksLanded,
             Judge.PosesHeld,
             cloth?.Smoothness ?? 0f,
-            cloth?.BurnedShare ?? 0f));
+            cloth?.BurnedShare ?? 0f,
+            Judge.Techniques));
     }
 
     /// <summary>Stores and announces the result.</summary>

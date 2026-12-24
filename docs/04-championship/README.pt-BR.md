@@ -38,6 +38,16 @@ Cada repetição de uma manobra ou pose vale metade da anterior: 2,5, 1,25, 0,62
 do primeiro valor. Repetir uma manobra cinquenta vezes dá no máximo 5 pontos, então encher os 15 pontos de
 estilo exige variedade. A criatividade conta só técnicas diferentes: são seis, com 2,5 pontos cada.
 
+| Comando | No ar | Na tábua, com o ferro encostado |
+|---|---|---|
+| X | Giro da tábua | Braço ao céu |
+| Cima + X | Mortal | Flamingo |
+| Baixo + X | Surfe na tábua | Reverência |
+
+A primeira versão mostrava a criatividade como um número, e um jogador perguntou como ela funcionava. Um número diz
+quanto, mas não o que fazer em seguida. Agora seis ícones acendem um a um, e uma linha mostra o comando do primeiro que
+falta. Quando uma regra precisa de explicação fora do jogo, a tela é o lugar de consertar isso.
+
 ## A temporada
 
 As colocações dão 10, 8, 6, 5, 4, 3, 2 e 1 pontos. A soma das cinco provas decide o título.
@@ -45,7 +55,7 @@ As colocações dão 10, 8, 6, 5, 4, 3, 2 e 1 pontos. A soma das cinco provas de
 | Prova | Colocação exigida | O que há de novo |
 |---|---|---|
 | Floresta | 6 | O básico; sem plataformas móveis nem pedras |
-| Água | 6 | Balsas à deriva, mais solavancos |
+| Água | 6 | Balsas à deriva, plataformas frágeis, mais solavancos |
 | Rocha | 5 | Fôlego limitado, pedras, vincos teimosos |
 | Urbana | 5 | Elevadores, vento, seda que queima |
 | Freestyle | qualquer | A sua própria mistura de tudo |
@@ -74,11 +84,11 @@ linha:
 
 | Habilidade | Floresta | Água | Rocha | Urbana | Freestyle |
 |---|---|---|---|---|---|
-| 0,00 | 42 | 44 | 41 | 37 | 38 |
-| 0,25 | 53 | 56 | 52 | 53 | 53 |
-| 0,50 | 75 | 78 | 75 | 75 | 72 |
-| 0,75 | 93 | 93 | 91 | 90 | 88 |
-| 1,00 | 98 | 98 | 98 | 98 | 95 |
+| 0,00 | 42 | 43 | 41 | 36 | 38 |
+| 0,25 | 54 | 56 | 52 | 54 | 54 |
+| 0,50 | 76 | 78 | 75 | 75 | 74 |
+| 0,75 | 93 | 92 | 91 | 90 | 88 |
+| 1,00 | 98 | 98 | 98 | 97 | 95 |
 
 A CPU de cada habilidade também escolhe o local: Seguro abaixo de 0,35, Arriscado abaixo de 0,7 e Insano acima.
 A coluna Freestyle usa a montanha, o vestido de seda e a ventania.
@@ -90,7 +100,8 @@ do jogo:
 - as pedras caíam com tanta frequência que paredes altas não podiam ser escaladas;
 - em uma balsa flutuante, o atleta ficava logo abaixo do fim da escada e soltava na hora.
 
-Depois das correções, todas as 12.600 terminaram. A CPU não se cansa de falhar, então encontra o que um teste de
+Depois das correções, todas as 12.600 terminaram. Elas foram jogadas de novo quando chegaram as plataformas frágeis:
+todas terminaram, e nenhuma média mudou mais de 2 pontos. A CPU não se cansa de falhar, então encontra o que um teste de
 dez minutos deixa passar.
 
 O que a simulação não diz é se o jogo é divertido, nem como uma pessoa se compara a uma habilidade de 0,5. Só

@@ -7,7 +7,7 @@ namespace ExtremeIroningChampionship.Audio;
 
 /// <summary>
 /// Plays the menu music in a loop and fades it in and out when the game enters or leaves
-/// a flight. The song is rendered once at startup (see <see cref="SongRenderer"/>).
+/// an event. The song is rendered once at startup (see <see cref="SongRenderer"/>).
 /// </summary>
 public sealed class MusicService : IDisposable
 {
@@ -46,7 +46,7 @@ public sealed class MusicService : IDisposable
 
     /// <summary>Advances the fade. Called once per frame.</summary>
     /// <param name="deltaSeconds">Frame duration.</param>
-    /// <param name="shouldPlay">True on menu screens, false during flights.</param>
+    /// <param name="shouldPlay">True on menu screens, false during events.</param>
     public void Update(float deltaSeconds, bool shouldPlay)
     {
         if (_instance is null)
@@ -64,7 +64,7 @@ public sealed class MusicService : IDisposable
 
         if (_currentVolume > 0f && _instance.State == SoundState.Paused)
         {
-            // Resumes where it stopped, so the song does not restart after every flight.
+            // Resumes where it stopped, so the song does not restart after every event.
             _instance.Resume();
         }
         else if (_currentVolume > 0f && _instance.State == SoundState.Stopped)

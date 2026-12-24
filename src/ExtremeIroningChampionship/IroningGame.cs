@@ -34,6 +34,7 @@ public sealed class IroningGame : Game
     private Renderer _renderer = null!;
     private AudioService _audio = null!;
     private MusicService _music = null!;
+    private AmbienceService _ambience = null!;
     private Point _windowedSize = new(GameInfo.VirtualWidth, GameInfo.VirtualHeight);
     private bool _applyingGraphicsChanges;
     private bool _screenshotRequested;
@@ -134,12 +135,14 @@ public sealed class IroningGame : Game
         _audio.ApplySettings(settings);
         _music = new MusicService();
         _music.ApplySettings(settings);
+        _ambience = new AmbienceService();
+        _ambience.ApplySettings(settings);
 
         _renderer = new Renderer(GraphicsDevice, Content, GameInfo.VirtualWidth, GameInfo.VirtualHeight, ThemeCatalog.Get(settings.Theme));
         _scenes = new SceneManager();
         _services = new GameServices(
             this, settings, settingsStore, championship, championshipStore, records, recordsStore,
-            localizer, _audio, _music, _renderer, _input, _scenes);
+            localizer, _audio, _music, _ambience, _renderer, _input, _scenes);
 
         if (settings.Fullscreen)
         {
@@ -159,6 +162,7 @@ public sealed class IroningGame : Game
         _recorder.Dispose();
         _renderer.Dispose();
         _music.Dispose();
+        _ambience.Dispose();
         _audio.Dispose();
         base.UnloadContent();
     }
@@ -189,6 +193,7 @@ public sealed class IroningGame : Game
         _toastSeconds = MathF.Max(0f, _toastSeconds - deltaSeconds);
         _scenes.Update(deltaSeconds);
         _music.Update(deltaSeconds, _scenes.Current?.PlaysMenuMusic ?? true);
+        _ambience.Update(deltaSeconds);
         base.Update(gameTime);
     }
 

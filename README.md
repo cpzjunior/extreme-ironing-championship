@@ -19,9 +19,12 @@ it is built this way.
 - **Choose your risk:** every course has three stations (Safe, Risky, Insane). The farther one
   is worth more, but it shakes more and costs time.
 - **Tricks and poses:** three maneuvers in the air and three poses at the board. Variety pays:
-  each repetition is worth half.
+  each repetition is worth half, and six icons show which techniques are still missing.
 - **Ironing with consequences:** the cloth heats up and burns, blue crosses need steam, and an
   iron that is not lifted before a jolt slips.
+- **A sense of danger:** an abyss with an altimeter, storms, snow and rain, platforms that crack
+  and fall, a board that sways, wind and heartbeats. Everything visual can be calmed down in the
+  options.
 - **World championship:** Forest, Water, Rocky, Urban and a Freestyle final where you choose the
   place, the garment and the risk. Reach the place needed to go on; the sum of the points
   decides the title.
@@ -29,7 +32,7 @@ it is built this way.
   arms, turbo iron, low gravity, chaos), with a record for each place.
 - **Options:** 5 languages (English, Português, Español, Italiano, Deutsch); master, music and
   effects volumes; keyboard, keyboard + mouse or gamepad; fullscreen; 4 color themes; a switch
-  for screen shake; and a progress reset.
+  for shake, sway, flashes and weather; and a progress reset.
 - **No art or sound files:** everything is drawn with shapes and synthesized in code.
 
 ## Requirements
@@ -70,6 +73,7 @@ Tips:
 
 - Hold up near a trunk, ladder, wall or rope to grab it. Arms get tired: watch the green bar.
 - Start a trick early in the jump. Landing in the middle of it is a stumble.
+- Orange edges are fragile: you have 1.2 s to leave. They come back later.
 - Keep the iron moving. When the red banner appears, lift it.
 - You decide when it is good enough: hand over the garment before time eats the points.
 

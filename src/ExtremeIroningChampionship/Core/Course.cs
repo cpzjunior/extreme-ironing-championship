@@ -27,7 +27,15 @@ public enum LinkKind
 /// <param name="Period">Seconds of a full round trip.</param>
 /// <param name="Phase">Starting point of the movement, in radians.</param>
 /// <param name="Station">Risk of the ironing station on it, or null for an ordinary platform.</param>
-public sealed record Platform(Vector2 Rest, float Width, Vector2 Travel, float Period, float Phase, StationRisk? Station = null)
+/// <param name="IsFragile">True if it cracks under the athlete and falls shortly after.</param>
+public sealed record Platform(
+    Vector2 Rest,
+    float Width,
+    Vector2 Travel,
+    float Period,
+    float Phase,
+    StationRisk? Station = null,
+    bool IsFragile = false)
 {
     /// <summary>
     /// Left end of the surface at a moment. A pure function of time: nothing to store, nothing
@@ -182,7 +190,7 @@ public static class CourseGenerator
                 }
             }
 
-            platforms.Add(CreatePlatform(rules, random, position, width, kind, station));
+            platforms.Add(CreatePlatform(rules, random, previous, position, width, kind, station));
             links.Add(kind);
             climbables.Add(climbable);
         }
@@ -190,12 +198,12 @@ public static class CourseGenerator
         return new Course(platforms, links, climbables);
     }
 
-    /// <summary>Chooses the next link. Climbs and ropes need a still platform to start from.</summary>
+    /// <summary>Chooses the next link. Climbs and ropes need a still, solid platform to start from.</summary>
     private static LinkKind PickLink(EventRules rules, Random random, Platform previous, int index)
     {
         // Always drawn, so a rule change does not shift the rest of the random sequence.
         var roll = random.NextSingle();
-        if (index == 1 || previous.IsMoving)
+        if (index == 1 || previous.IsMoving || previous.IsFragile)
         {
             return LinkKind.Jump;
         }
@@ -224,19 +232,27 @@ public static class CourseGenerator
         return MathF.Max(wanted, rockSeconds + climbSeconds + RockSlack);
     }
 
-    /// <summary>Adds the movement of a platform. Stations and the ends of climbs never travel.</summary>
-    private static Platform CreatePlatform(EventRules rules, Random random, Vector2 position, float width, LinkKind kind, StationRisk? station)
+    /// <summary>
+    /// Adds the movement and the fragility of a platform. Stations and the ends of climbs never
+    /// travel or break. What follows a fragile platform is always still and solid: with 1.2 s
+    /// under the feet, there is no time to wait for a raft or to climb a wall.
+    /// </summary>
+    private static Platform CreatePlatform(EventRules rules, Random random, Platform previous, Vector2 position, float width, LinkKind kind, StationRisk? station)
     {
         var moves = random.NextSingle() < rules.MovingChance;
         var vertical = random.NextSingle() < 0.5f;
         var period = Range(random, 3.6f, 5f);
         var phase = Range(random, 0f, MathF.Tau);
+        var breaks = random.NextSingle() < rules.FragileChance;
         var travel = Vector2.Zero;
+        var fragile = false;
 
         if (kind == LinkKind.Jump)
         {
             travel.Y = rules.Bobbing;
-            if (moves && station is null)
+            var isFree = station is null && !previous.IsFragile;
+            fragile = isFree && breaks;
+            if (isFree && moves && !fragile)
             {
                 if (rules.Elevators && vertical)
                 {
@@ -249,7 +265,7 @@ public static class CourseGenerator
             }
         }
 
-        return new Platform(position, width, travel, period, phase, station);
+        return new Platform(position, width, travel, period, phase, station, fragile);
     }
 
     /// <summary>A random number between two limits.</summary>
@@ -264,4 +280,8 @@ public static class Weather
     /// <param name="strength">Peak strength, from the rules.</param>
     public static float WindAt(float time, float strength) =>
         strength * (0.7f * MathF.Sin(time * 0.8f) + 0.3f * MathF.Sin(time * 2.1f + 1f));
+
+    /// <summary>How much stronger the wind is at a height: up to 50% more, 1200 units above the start.</summary>
+    /// <param name="y">Vertical position (smaller is higher).</param>
+    public static float HeightFactor(float y) => 1f + 0.5f * Math.Clamp(-y / 1200f, 0f, 1f);
 }

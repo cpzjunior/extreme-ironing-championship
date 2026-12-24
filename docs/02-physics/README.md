@@ -73,6 +73,29 @@ For a wall of 300 units: 370 / 380 + 300 / 150 + 1 = 3.97 s. The first version u
 rock storm. The CPU got stuck at the foot of the walls, and it was right: nobody could climb them.
 `FairRockPeriod` now guarantees the window, and a test proves it.
 
+## Platforms that give up
+
+Some platforms have orange edges. They crack at the first touch, fall after 1.2 s and return 3.4 s after the
+crack. The widest one takes 220 / 270 = 0.8 s to cross, so there is time to run, but not to think twice.
+
+Danger must be fair, so the generator follows three rules:
+
+- what comes after a fragile platform is still, solid and a plain jump away: never a raft to wait for or a wall
+  to climb;
+- stations and the ends of climbs never break;
+- after a fall, the athlete returns to the last **solid** platform.
+
+The Forest has none, because the first event teaches the basics.
+
+## Falling
+
+A fall used to end 380 units below the last platform, at once. It was practical and harmless. Now, at that
+depth, the fall can no longer be saved, but it goes on to 720 units: the camera dives, the light goes away and
+only then the athlete returns. It costs about half a second more, and the penalty is the same 3 s. The abyss
+feels deeper because the player sees it.
+
+The wind also grows with height, up to 50% more at 1200 units above the start.
+
 ## Stamina
 
 Climbing spends stamina, hanging still spends half and the ground gives it back. In Rocky, the arms

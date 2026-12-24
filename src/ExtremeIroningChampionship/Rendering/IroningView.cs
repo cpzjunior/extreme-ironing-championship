@@ -9,11 +9,34 @@ namespace ExtremeIroningChampionship.Rendering;
 /// </summary>
 public static class IroningView
 {
+    /// <summary>Screen units per cloth unit: the panel is small, so the danger around it stays in sight.</summary>
+    public const float Scale = 0.78f;
+
     /// <summary>Left edge of the cloth on the screen.</summary>
-    public const float ClothLeft = (GameInfo.VirtualWidth - Cloth.Width) / 2f;
+    public const float ClothLeft = 716f;
 
     /// <summary>Top edge of the cloth on the screen.</summary>
-    public const float ClothTop = 236f;
+    public const float ClothTop = 262f;
+
+    /// <summary>
+    /// Matrix from cloth units to the screen. The garment is drawn in its own units and this
+    /// places it, together with the shake and the sway of the station.
+    /// </summary>
+    /// <param name="offset">Shake of the station.</param>
+    /// <param name="roll">Sway of the station, in radians.</param>
+    public static Matrix Transform(Vector2 offset, float roll)
+    {
+        var pivot = new Vector3(Cloth.Width / 2f, Cloth.Height / 2f, 0f);
+        return Matrix.CreateTranslation(-pivot)
+            * Matrix.CreateRotationZ(roll)
+            * Matrix.CreateTranslation(pivot)
+            * Matrix.CreateScale(Scale, Scale, 1f)
+            * Matrix.CreateTranslation(ClothLeft + offset.X, ClothTop + offset.Y, 0f);
+    }
+
+    /// <summary>Converts cloth units to a screen position (without shake and sway).</summary>
+    /// <param name="cloth">Position on the cloth.</param>
+    public static Vector2 ClothToScreen(System.Numerics.Vector2 cloth) => new(ClothLeft + cloth.X * Scale, ClothTop + cloth.Y * Scale);
 
     private static readonly Color BoardColor = new(96, 176, 196);
     private static readonly Color BoardShade = new(54, 104, 124);
@@ -21,7 +44,8 @@ public static class IroningView
 
     /// <summary>Converts a screen position (the mouse) to cloth units.</summary>
     /// <param name="screen">Position on the virtual screen.</param>
-    public static System.Numerics.Vector2 ScreenToCloth(Vector2 screen) => new(screen.X - ClothLeft, screen.Y - ClothTop);
+    public static System.Numerics.Vector2 ScreenToCloth(Vector2 screen) =>
+        new((screen.X - ClothLeft) / Scale, (screen.Y - ClothTop) / Scale);
 
     /// <summary>Color of a garment without creases.</summary>
     /// <param name="garment">The garment.</param>
@@ -37,11 +61,11 @@ public static class IroningView
     /// <param name="renderer">Where to draw.</param>
     /// <param name="station">The ironing.</param>
     /// <param name="garment">Garment being ironed.</param>
-    /// <param name="offset">Shake of the station.</param>
-    public static void DrawCloth(Renderer renderer, IroningStation station, GarmentKind garment, Vector2 offset)
+    public static void DrawCloth(Renderer renderer, IroningStation station, GarmentKind garment)
     {
-        var left = ClothLeft + offset.X;
-        var top = ClothTop + offset.Y;
+        // Cloth units: PerformanceScene applies Transform around this call.
+        const float left = 0f;
+        const float top = 0f;
         renderer.FillRect(left - 46f, top - 22f, Cloth.Width + 92f, Cloth.Height + 44f, BoardShade);
         renderer.FillRect(left - 40f, top - 28f, Cloth.Width + 80f, Cloth.Height + 44f, BoardColor);
 
@@ -63,11 +87,10 @@ public static class IroningView
     /// <summary>Draws the iron seen from above, with its shadow, steam and heat ring.</summary>
     /// <param name="renderer">Where to draw.</param>
     /// <param name="station">The ironing.</param>
-    /// <param name="offset">Shake of the station.</param>
     /// <param name="time">Animation clock.</param>
-    public static void DrawIron(Renderer renderer, IroningStation station, Vector2 offset, float time)
+    public static void DrawIron(Renderer renderer, IroningStation station, float time)
     {
-        var center = new Vector2(ClothLeft + station.Iron.X, ClothTop + station.Iron.Y) + offset;
+        var center = new Vector2(station.Iron.X, station.Iron.Y);
 
         // Lifted: the iron is drawn higher and its shadow stays on the cloth.
         var lift = station.IsPressed ? 0f : 26f;
@@ -118,19 +141,20 @@ public static class IroningView
     {
         var theme = renderer.Theme;
         var isLevel = MathF.Abs(setup.Tilt) <= BoardSetup.LevelTilt;
-        renderer.FillRect(330f, 150f, 620f, 330f, theme.Panel * 0.88f);
+const float center = 960f;
+        renderer.FillRect(680f, 170f, 560f, 330f, theme.Panel * 0.88f);
 
-        AthleteArt.DrawStandingBoard(renderer, new Vector2(640f, 400f), setup.Tilt * 0.6f, 5f);
+        AthleteArt.DrawStandingBoard(renderer, new Vector2(center, 420f), setup.Tilt * 0.6f, 5f);
 
         const float gaugeWidth = 480f;
-        const float left = 640f - gaugeWidth / 2f;
-        renderer.FillRect(left, 432f, gaugeWidth, 14f, theme.Bad * 0.6f);
-        renderer.FillRect(640f - gaugeWidth / 2f * BoardSetup.LevelTilt, 432f, gaugeWidth * BoardSetup.LevelTilt, 14f, theme.Good);
-        renderer.FillRect(640f + setup.Tilt * gaugeWidth / 2f - 4f, 424f, 8f, 30f, theme.Text);
+        const float left = center - gaugeWidth / 2f;
+        renderer.FillRect(left, 452f, gaugeWidth, 14f, theme.Bad * 0.6f);
+        renderer.FillRect(center - gaugeWidth / 2f * BoardSetup.LevelTilt, 452f, gaugeWidth * BoardSetup.LevelTilt, 14f, theme.Good);
+        renderer.FillRect(center + setup.Tilt * gaugeWidth / 2f - 4f, 444f, 8f, 30f, theme.Text);
 
         var progress = Math.Clamp(setup.LevelSeconds / BoardSetup.LevelSecondsNeeded, 0f, 1f);
-        renderer.FillRect(left, 460f, gaugeWidth, 8f, Color.Black * 0.4f);
-        renderer.FillRect(left, 460f, gaugeWidth * progress, 8f, isLevel ? theme.Good : theme.Accent);
+        renderer.FillRect(left, 480f, gaugeWidth, 8f, Color.Black * 0.4f);
+        renderer.FillRect(left, 480f, gaugeWidth * progress, 8f, isLevel ? theme.Good : theme.Accent);
     }
 
     /// <summary>One cell: folds get more lines and darker shadows the more creased they are.</summary>

@@ -25,6 +25,12 @@ public enum AthletePose
     /// <summary>Dazed after a stumble or a rock.</summary>
     Dazed,
 
+    /// <summary>On the very edge, waving the arms to stay up.</summary>
+    Teeter,
+
+    /// <summary>Falling into the abyss.</summary>
+    Plummet,
+
     /// <summary>Arms up, celebrating.</summary>
     Cheer,
 }
@@ -91,6 +97,15 @@ public static class AthleteArt
         if (look.Pose == AthletePose.Dazed)
         {
             angle = MathF.Sin(look.Time * 14f) * 0.12f;
+        }
+
+        if (look.Pose == AthletePose.Plummet)
+        {
+            angle = look.Time * 5f;
+        }
+        else if (look.Pose == AthletePose.Teeter)
+        {
+            angle = 0.12f + MathF.Sin(look.Time * 9f) * 0.12f;
         }
 
         var pivot = new Vector2(0f, -28f);
@@ -209,6 +224,17 @@ public static class AthleteArt
             {
                 var wave = MathF.Sin(look.Time * 8f) * 4f;
                 return (new Vector2(-7f, 0f), new Vector2(7f, 0f), new Vector2(-13f, -68f + wave), new Vector2(13f, -68f - wave));
+            }
+
+            case AthletePose.Teeter:
+            case AthletePose.Plummet:
+            {
+                // Windmill arms: opposite points of a circle.
+                var turn = look.Time * 13f;
+                var arm = new Vector2(MathF.Cos(turn), MathF.Sin(turn)) * 17f;
+                var shoulder = new Vector2(0f, -42f);
+                var kick = look.Pose == AthletePose.Plummet ? MathF.Sin(look.Time * 15f) * 8f : 0f;
+                return (new Vector2(-5f - kick, 0f), new Vector2(5f + kick, 0f), shoulder - arm, shoulder + arm);
             }
 
             case AthletePose.Dazed:

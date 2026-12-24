@@ -34,7 +34,8 @@ percursos possíveis.
 
 1. Adicione um valor a `Scenery` e as regras dele a `RulesCatalog.ForScenery`.
 2. Adicione as cores a `SceneryPalette.Of`.
-3. Desenhe-o em `WorldArt`: camada distante, suporte e plataforma.
+3. Desenhe-o em `WorldArt`: camada distante, suporte e plataforma. Dê a ele clima e solavanco em `Atmosphere`, um som em
+   `AmbienceSynth.Render` e uma altitude em `PerformanceHud.DrawAltitude`.
 4. Adicione `scenery.<Nome>` e `jolt.<Nome>` (o aviso dos solavancos).
 
 Para uma prova nova do campeonato, adicione também um valor a `Discipline`, uma linha a

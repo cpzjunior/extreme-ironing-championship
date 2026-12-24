@@ -22,6 +22,14 @@ public sealed class PerformanceScene : Scene
     private const float OverSeconds = 2f;
     private const float RunSpeedForDust = 200f;
 
+    /// <summary>Closer than this to an edge, a still athlete starts waving the arms.</summary>
+    private const float TeeterDistance = 13f;
+
+    /// <summary>Stamina below which the heart is heard.</summary>
+    private const float TiredStamina = 0.45f;
+
+    private const float BlackoutSeconds = 0.5f;
+
     private readonly PerformanceSetup _setup;
     private readonly EventBus _events = new();
     private readonly Performance _performance;
@@ -41,6 +49,11 @@ public sealed class PerformanceScene : Scene
     private float _overElapsed;
     private float _dustDelay;
     private int _lastBeep;
+    private int _heartBeats;
+    private float _heartDelay;
+    private float _joltElapsed = Atmosphere.JoltSeconds;
+    private float _blackout;
+    private bool _wasLightning;
 
     /// <summary>A puff that grows and fades.</summary>
     private sealed class Dust
@@ -70,7 +83,10 @@ public sealed class PerformanceScene : Scene
     public override bool PlaysMenuMusic => _paused;
 
     /// <summary>Middle of the screen, where station messages appear.</summary>
-    private static Vector2 StationMessage => new(640f, 330f);
+    private static Vector2 StationMessage => new(330f, 250f);
+
+    /// <summary>Where the point next to the athlete is during the ironing.</summary>
+    private static Vector2 PoseMessage => new(300f, 236f);
 
     /// <inheritdoc />
     public override void Enter()
@@ -91,14 +107,35 @@ public sealed class PerformanceScene : Scene
         });
         On<Grabbed>(_ => Services.Audio.Play(SoundCue.Grab));
         On<Exhausted>(tired => Announce(SoundCue.Stumble, Text.Get("say.exhausted"), AboveAthlete(tired.Position), good: false));
-        On<TrickLanded>(trick => Announce(SoundCue.Trick, $"{Text.Get($"trick.{trick.Kind}")} {Points(trick.Points)}", AboveAthlete(trick.Position), good: true));
+        On<TrickLanded>(trick =>
+        {
+            var position = AboveAthlete(trick.Position);
+            Announce(SoundCue.Trick, $"{Text.Get($"trick.{trick.Kind}")} {Points(trick.Points)}", position, good: true);
+            if (trick.IsNew)
+            {
+                AnnounceCreativity(TechniqueIcons.IndexOf(trick.Kind), position);
+            }
+        });
         On<Stumbled>(stumble => Announce(SoundCue.Stumble, Text.Get("say.stumble"), AboveAthlete(stumble.Position), good: false));
         On<HitByRock>(rock =>
         {
             Announce(SoundCue.Rock, Text.Get("say.rock"), AboveAthlete(rock.Position), good: false);
             Shake(7f);
         });
-        On<Fell>(fall => Announce(SoundCue.Fall, Text.Format("say.fall", (int)fall.PenaltySeconds), new Vector2(640f, 300f), good: false));
+        On<PlatformCracked>(_ => Services.Audio.Play(SoundCue.Crack, pitch: 0.2f - 0.4f * _effects.NextSingle()));
+        On<PlatformBroke>(broken =>
+        {
+            Services.Audio.Play(SoundCue.Collapse);
+            Puff(_performance.Course.Platforms[broken.Index].CenterAt(_performance.WorldTime), 9);
+            Shake(4f);
+        });
+        On<Plummeting>(_ => Services.Audio.Play(SoundCue.Fall));
+        On<Fell>(fall =>
+        {
+            _blackout = BlackoutSeconds;
+            Announce(SoundCue.Stumble, Text.Format("say.fall", (int)fall.PenaltySeconds), new Vector2(640f, 300f), good: false);
+            Shake(9f);
+        });
         On<SetupStarted>(_ => Services.Audio.Play(SoundCue.MenuConfirm));
         On<BoardFell>(_ =>
         {
@@ -110,10 +147,18 @@ public sealed class PerformanceScene : Scene
         On<JoltAnnounced>(_ => Services.Audio.Play(SoundCue.Warning));
         On<Jolted>(jolt =>
         {
+            _joltElapsed = 0f;
             Announce(SoundCue.Jolt, jolt.Dodged ? $"{Text.Get("say.dodged")} {Points(StyleJudge.DodgePoints)}" : Text.Get("say.slipped"), StationMessage, jolt.Dodged);
             Shake(12f);
         });
-        On<PoseHeld>(pose => Announce(SoundCue.Pose, $"{Text.Get($"pose.{pose.Kind}")} {Points(pose.Points)}", new Vector2(1130f, 230f), good: true));
+        On<PoseHeld>(pose =>
+        {
+            Announce(SoundCue.Pose, $"{Text.Get($"pose.{pose.Kind}")} {Points(pose.Points)}", PoseMessage, good: true);
+            if (pose.IsNew)
+            {
+                AnnounceCreativity(TechniqueIcons.IndexOf(pose.Kind), PoseMessage);
+            }
+        });
         On<PerformanceOver>(_ => Services.Audio.Play(SoundCue.StationReady));
     }
 
@@ -126,6 +171,7 @@ public sealed class PerformanceScene : Scene
         }
 
         _subscriptions.Clear();
+        Services.Ambience.Set(null);
         Services.SetMouseVisible(true);
     }
 
@@ -137,6 +183,7 @@ public sealed class PerformanceScene : Scene
         Services.SetMouseVisible(_paused || mouseIrons);
         if (_paused)
         {
+            Services.Ambience.Set(null);
             _pauseMenu.Update(Input, Services.Audio);
             return;
         }
@@ -160,7 +207,13 @@ public sealed class PerformanceScene : Scene
         _performance.Step(controller.GetCommand(_performance, dt), dt);
 
         var athlete = _performance.Athlete;
-        _camera.Follow(athlete.Position, athlete.Facing, dt);
+        var atStation = _performance.Phase is PerformancePhase.Setup or PerformancePhase.Ironing
+            || (_performance.Phase == PerformancePhase.Over && _performance.Station is not null);
+        _camera.Follow(athlete.Position, athlete.Facing, atStation, _performance.IsPlummeting, dt);
+        _camera.Roll = Services.Settings.VisualEffects && atStation ? StationSway() : 0f;
+        _joltElapsed += dt;
+        _blackout = MathF.Max(0f, _blackout - dt);
+        UpdateDangerSounds(dt);
         _shake *= MathF.Exp(-6f * dt);
         _camera.Shake = Services.Settings.VisualEffects ? new Vector2(MathF.Sin(_time * 61f), MathF.Cos(_time * 47f)) * _shake : Vector2.Zero;
         _hud.Update(dt);
@@ -182,26 +235,53 @@ public sealed class PerformanceScene : Scene
     public override void Draw(Renderer renderer)
     {
         var scenery = _setup.Rules.Scenery;
+        var effects = Services.Settings.VisualEffects;
+        var center = new Vector3(renderer.Width / 2f, renderer.Height / 2f, 0f);
+
+        // The horizon tilts half as much as the station. The extra 8% hides the empty corners.
+        renderer.PushTransform(
+            Matrix.CreateTranslation(-center) * Matrix.CreateRotationZ(_camera.Roll * 0.5f)
+            * Matrix.CreateScale(1.08f, 1.08f, 1f) * Matrix.CreateTranslation(center));
         WorldArt.DrawBackground(renderer, scenery, _camera.Origin, _time);
-        WorldArt.DrawCourse(renderer, _camera, _performance.Course, scenery, _performance.WorldTime);
+        if (effects)
+        {
+            Atmosphere.DrawBehind(renderer, scenery, _camera.Origin, _time);
+        }
+
+        renderer.PopTransform();
+
+        renderer.PushTransform(_camera.Transform);
+        WorldArt.DrawCourse(renderer, _camera, scenery, _performance);
         foreach (var dust in _dust)
         {
             renderer.FillCircle(_camera.ToScreen(dust.Position), 4f + dust.Age * 16f, dust.Color * (0.5f * (1f - dust.Age / DustSeconds)));
         }
 
         DrawAthlete(renderer);
+        renderer.PopTransform();
+
+        if (effects)
+        {
+            var wind = Weather.WindAt(_performance.WorldTime, 1f) * Weather.HeightFactor(_performance.Athlete.Position.Y);
+            Atmosphere.DrawFront(renderer, scenery, _camera.Origin, _time, _setup.Rules.Wind > 0f ? wind : 0.3f);
+            Atmosphere.DrawJolt(renderer, scenery, _joltElapsed);
+        }
+
+        Atmosphere.DrawVignette(renderer, Danger());
 
         if (_performance.Station is { } station)
         {
-            var offset = _camera.Shake;
-            ScreenDrawing.Dim(renderer, 0.25f);
-            IroningView.DrawCloth(renderer, station, _setup.Rules.Garment, offset);
+            renderer.PushTransform(IroningView.Transform(_camera.Shake, _camera.Roll));
+            IroningView.DrawCloth(renderer, station, _setup.Rules.Garment);
             if (_performance.Phase == PerformancePhase.Ironing)
             {
-                IroningView.DrawIron(renderer, station, offset, _time);
-                DrawPortrait(renderer, station);
+                IroningView.DrawIron(renderer, station, _time);
             }
+
+            renderer.PopTransform();
         }
+
+        DrawDarkness(renderer);
 
         _hud.Draw(renderer, _performance, _camera, _setup.Caption);
 
@@ -213,7 +293,7 @@ public sealed class PerformanceScene : Scene
 
         if (GameInfo.IsDebugBuild)
         {
-            renderer.DrawText(renderer.UiFont, Text.Get("debug.hint"), new Vector2(10f, 662f), renderer.Theme.TextDim, TextAlign.Left, 0.42f);
+            renderer.DrawText(renderer.UiFont, Text.Get("debug.hint"), new Vector2(10f, 634f), renderer.Theme.TextDim, TextAlign.Left, 0.42f);
         }
 
         if (_paused)
@@ -222,6 +302,81 @@ public sealed class PerformanceScene : Scene
             ScreenDrawing.DrawTitle(renderer, Text.Get("pause.title"), 200f);
             _pauseMenu.Draw(renderer);
         }
+    }
+
+    /// <summary>
+    /// How close to disaster the athlete is, from 0 to 1: tired arms, a floor about to fall, or
+    /// the abyss itself. It drives the vignette and the ambient sound.
+    /// </summary>
+    private float Danger()
+    {
+        var athlete = _performance.Athlete;
+        if (_performance.IsPlummeting)
+        {
+            return 1f;
+        }
+
+        var tired = athlete.Climbing is null ? 0f : 1f - MathF.Min(1f, athlete.Stamina / TiredStamina);
+        var cracking = athlete.StandingOn is { } index && _performance.CrackedFor(index) is { } elapsed
+            ? 0.3f + 0.6f * elapsed / Performance.CrumbleSeconds
+            : 0f;
+        return Math.Clamp(MathF.Max(tired, cracking), 0f, 1f);
+    }
+
+    /// <summary>
+    /// Sway of the station: the same shaking that moves the iron, made visible. Slow and small,
+    /// at most about two degrees, so it unsettles without making anybody sick.
+    /// </summary>
+    private float StationSway()
+    {
+        var risk = 0.6f + 0.2f * (int)(_performance.StationHere ?? StationRisk.Safe);
+        var kick = _joltElapsed < Atmosphere.JoltSeconds
+            ? 0.02f * MathF.Sin(_joltElapsed * 16f) * (1f - _joltElapsed / Atmosphere.JoltSeconds)
+            : 0f;
+        return MathF.Min(0.02f, 0.022f * _setup.Rules.Wobble * risk) * MathF.Sin(_time * 1.3f) + kick;
+    }
+
+    /// <summary>Ambient sound, thunder and the heart of a tired climber.</summary>
+    private void UpdateDangerSounds(float dt)
+    {
+        var athlete = _performance.Athlete;
+        var height = Weather.HeightFactor(athlete.Position.Y) * 2f - 2f;
+        Services.Ambience.Set(_setup.Rules.Scenery, 0.25f + 0.35f * height + 0.4f * Danger());
+
+        var isLightning = Atmosphere.LightningAt(_setup.Rules.Scenery, _time) > 0f;
+        if (isLightning && !_wasLightning)
+        {
+            Services.Audio.Play(SoundCue.Thunder, volume: 0.8f);
+        }
+
+        _wasLightning = isLightning;
+
+        _heartDelay -= dt;
+        if (athlete.Climbing is null || athlete.Stamina > TiredStamina || _heartDelay > 0f)
+        {
+            return;
+        }
+
+        // "Lub-dub": a short pause after the first beat, a long one after the second, and
+        // everything gets faster as the arms give up.
+        _heartBeats++;
+        var rush = 0.5f + 0.5f * athlete.Stamina / TiredStamina;
+        _heartDelay = _heartBeats % 2 == 1 ? 0.16f : 0.5f * rush;
+        Services.Audio.Play(SoundCue.Heartbeat, pitch: _heartBeats % 2 == 1 ? 0f : -0.2f);
+    }
+
+    /// <summary>True if the athlete stands still with the toes over the edge.</summary>
+    private bool IsTeetering()
+    {
+        var athlete = _performance.Athlete;
+        if (athlete.StandingOn is not { } index || MathF.Abs(athlete.Velocity.X) > 25f)
+        {
+            return false;
+        }
+
+        var platform = _performance.Course.Platforms[index];
+        var left = platform.LeftAt(_performance.WorldTime).X;
+        return MathF.Min(athlete.Position.X - left, left + platform.Width - athlete.Position.X) < TeeterDistance;
     }
 
     private const float DustSeconds = 0.45f;
@@ -237,21 +392,31 @@ public sealed class PerformanceScene : Scene
         _hud.Say(text, position, good ? theme.Good : theme.Bad);
     }
 
+    /// <summary>A second line, in another color, the first time a technique is shown.</summary>
+    private void AnnounceCreativity(int icon, Vector2 position)
+    {
+        _hud.Celebrate(icon);
+        _hud.Say(
+            Text.Format("say.creativity", Points(StyleJudge.TechniquePoints)),
+            position + new Vector2(0f, 32f),
+            Services.Renderer.Theme.Accent);
+    }
+
     /// <summary>Points with a plus sign.</summary>
     private string Points(float points) => $"+{ChampionshipScene.FormatScore(points, Text.Culture)}";
 
     /// <summary>Screen position above a point of the world, kept inside the screen.</summary>
     private Vector2 AboveAthlete(Vector2 world)
     {
-        var screen = _camera.ToScreen(world) - new Vector2(0f, 110f);
+        var screen = (Vector2)_camera.ToFinalScreen(world) - new Vector2(0f, 110f);
         return new Vector2(Math.Clamp(screen.X, 160f, 1120f), Math.Clamp(screen.Y, 150f, 600f));
     }
 
     /// <summary>Screen position above the iron.</summary>
     private Vector2 IronMessage()
     {
-        var iron = _performance.Station!.Iron;
-        return new Vector2(Math.Clamp(IroningView.ClothLeft + iron.X, 160f, 1120f), IroningView.ClothTop + iron.Y - 60f);
+        var iron = IroningView.ClothToScreen(_performance.Station!.Iron);
+        return new Vector2(Math.Clamp(iron.X, 160f, 1120f), iron.Y - 60f);
     }
 
     /// <summary>Starts or strengthens the screen shake.</summary>
@@ -327,6 +492,24 @@ public sealed class PerformanceScene : Scene
         }
     }
 
+    /// <summary>The light goes away at the bottom of the abyss and comes back on the last platform.</summary>
+    private void DrawDarkness(Renderer renderer)
+    {
+        var amount = _blackout / BlackoutSeconds;
+        if (_performance.IsPlummeting)
+        {
+            const float range = Performance.FallDistance - Performance.PlummetDistance;
+            var last = _performance.Course.Platforms[_performance.LastSafePlatform].LeftAt(_performance.WorldTime).Y;
+            var depth = (_performance.Athlete.Position.Y - last - Performance.PlummetDistance) / range;
+            amount = MathF.Max(amount, depth * depth);
+        }
+
+        if (amount > 0f)
+        {
+            ScreenDrawing.Dim(renderer, Math.Clamp(amount, 0f, 1f));
+        }
+    }
+
     /// <summary>The athlete in the world.</summary>
     private void DrawAthlete(Renderer renderer)
     {
@@ -337,8 +520,10 @@ public sealed class PerformanceScene : Scene
             PerformancePhase.Setup => AthletePose.Setup,
             PerformancePhase.Ironing => AthletePose.Iron,
             PerformancePhase.Over when _performance.Station is not null => AthletePose.Cheer,
-            _ => athlete.Dazed > 0f ? AthletePose.Dazed
+            _ => _performance.IsPlummeting ? AthletePose.Plummet
+                : athlete.Dazed > 0f ? AthletePose.Dazed
                 : athlete.Climbing is not null ? AthletePose.Climb
+                : IsTeetering() ? AthletePose.Teeter
                 : athlete.IsOnGround ? AthletePose.Ground
                 : AthletePose.Air,
         };
@@ -359,16 +544,11 @@ public sealed class PerformanceScene : Scene
             athlete.TrickElapsed / Performance.TrickSeconds,
             _performance.Station?.Pose);
         AthleteArt.Draw(renderer, feet, look);
-    }
-
-    /// <summary>A small stage in the corner: the cloth covers the athlete, and poses deserve an audience.</summary>
-    private void DrawPortrait(Renderer renderer, IroningStation station)
-    {
-        ScreenDrawing.DrawPanel(renderer, new Rectangle(1026, 282, 208, 190), 0.9f);
-        var ground = new Vector2(1150f, 456f);
-        AthleteArt.DrawStandingBoard(renderer, ground + new Vector2(16f, 0f), 0f, 2f);
-        AthleteArt.Draw(renderer, ground - new Vector2(56f, 0f), new AthleteLook(AthletePose.Iron, Time: _time, IronPose: station.Pose), 2f);
-        AthleteArt.DrawSmallIron(renderer, ground + new Vector2(4f + MathF.Sin(_time * 5f) * 20f, station.IsPressed ? -56f : -70f), 1.4f);
+        if (_performance.Phase == PerformancePhase.Ironing && _performance.Station is { } station)
+        {
+            var sole = new Vector2(26f + MathF.Sin(_time * 5f) * 10f, station.IsPressed ? -30f : -40f);
+            AthleteArt.DrawSmallIron(renderer, feet + sole, 0.8f);
+        }
     }
 
     /// <summary>Closes the pause menu.</summary>

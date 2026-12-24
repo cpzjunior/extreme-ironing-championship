@@ -109,6 +109,55 @@ public class CourseTests
     }
 
     [Fact]
+    public void What_follows_a_fragile_platform_never_makes_the_player_wait()
+    {
+        var found = 0;
+        foreach (var scenery in Enum.GetValues<Scenery>())
+        {
+            var rules = RulesCatalog.ForScenery(scenery);
+            for (var seed = 0; seed < 100; seed++)
+            {
+                var course = CourseGenerator.Generate(rules, seed);
+                for (var i = 0; i < course.Links.Count; i++)
+                {
+                    if (!course.Platforms[i].IsFragile)
+                    {
+                        continue;
+                    }
+
+                    found++;
+                    var next = course.Platforms[i + 1];
+                    Assert.Null(course.Platforms[i].Station);
+                    Assert.Equal(LinkKind.Jump, course.Links[i]);
+                    Assert.False(next.IsMoving || next.IsFragile);
+
+                    // Even walking the whole platform takes less than the time it lasts.
+                    Assert.True(course.Platforms[i].Width / Athlete.RunSpeed < Performance.CrumbleSeconds);
+                }
+            }
+        }
+
+        Assert.True(found > 100);
+    }
+
+    [Fact]
+    public void The_forest_has_no_fragile_platforms()
+    {
+        for (var seed = 0; seed < 50; seed++)
+        {
+            Assert.DoesNotContain(CourseGenerator.Generate(RulesCatalog.For(Discipline.Forest), seed).Platforms, p => p.IsFragile);
+        }
+    }
+
+    [Fact]
+    public void Wind_grows_with_height_up_to_a_limit()
+    {
+        Assert.Equal(1f, Weather.HeightFactor(300f));
+        Assert.Equal(1.25f, Weather.HeightFactor(-600f));
+        Assert.Equal(1.5f, Weather.HeightFactor(-9000f));
+    }
+
+    [Fact]
     public void Platforms_and_rocks_depend_only_on_time()
     {
         var course = CourseGenerator.Generate(RulesCatalog.For(Discipline.Rocky), 2);

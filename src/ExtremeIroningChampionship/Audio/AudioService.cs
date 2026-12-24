@@ -26,6 +26,18 @@ public enum SoundCue
     /// <summary>A rock hits the athlete.</summary>
     Rock,
 
+    /// <summary>A fragile platform cracks.</summary>
+    Crack,
+
+    /// <summary>A fragile platform falls.</summary>
+    Collapse,
+
+    /// <summary>One beat of a tired heart.</summary>
+    Heartbeat,
+
+    /// <summary>Distant thunder.</summary>
+    Thunder,
+
     /// <summary>A fall off the course.</summary>
     Fall,
 
@@ -97,7 +109,12 @@ public sealed class AudioService : IDisposable
             Add(SoundCue.Stumble, ToneGenerator.Generate(300f, 110f, 0.28f, Waveform.Square, 0.14f));
             Add(SoundCue.Rock, ToneGenerator.Generate(500f, 80f, 0.25f, Waveform.Noise, 0.42f));
             // The whistle of a cartoon fall.
-            Add(SoundCue.Fall, ToneGenerator.Generate(900f, 180f, 0.5f, Waveform.Triangle, 0.3f));
+            Add(SoundCue.Fall, ToneGenerator.Generate(1100f, 160f, 0.95f, Waveform.Triangle, 0.32f));
+            Add(SoundCue.Crack, ToneGenerator.Generate(3200f, 500f, 0.13f, Waveform.Noise, 0.34f));
+            Add(SoundCue.Collapse, ToneGenerator.Generate(420f, 60f, 0.55f, Waveform.Noise, 0.4f));
+            // Low and very short: more a push on the chest than a note.
+            Add(SoundCue.Heartbeat, ToneGenerator.Generate(75f, 42f, 0.13f, Waveform.Triangle, 0.75f));
+            Add(SoundCue.Thunder, ToneGenerator.Generate(160f, 30f, 1.8f, Waveform.Noise, 0.3f));
             Add(SoundCue.Clang, ToneGenerator.Generate(1200f, 260f, 0.22f, Waveform.Square, 0.12f));
             Add(SoundCue.StationReady, ToneGenerator.Generate(523f, 1046f, 0.3f, Waveform.Triangle, 0.32f));
             // High noise rates hiss, exactly like steam.

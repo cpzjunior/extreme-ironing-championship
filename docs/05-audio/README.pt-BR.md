@@ -18,7 +18,7 @@ Add(SoundCue.Jump, ToneGenerator.Generate(380f, 620f, 0.09f, Waveform.Triangle, 
 |---|---|---|
 | Triangular | Uma flauta suave | Pulos, manobras, menus |
 | Quadrada | Um fliperama antigo | Tropeços, avisos |
-| Ruído | Ar e impactos | Vapor, pousos, pedras, queimaduras |
+| Ruído | Ar e impactos | Vapor, pedras, rachaduras, trovão, queimaduras |
 
 O ouvido lê a direção da varredura. Subir é bom ou para cima: pulo, manobra, estação pronta. Descer é ruim ou para
 baixo: tropeço, queda, derrota.
@@ -46,7 +46,18 @@ suave tira a aspereza.
 Música de menu é ouvida centenas de vezes, então os testes protegem o conforto de quem ouve: nada acima de Sol 5, só notas
 da escala na melodia, toda nota dentro do loop e um volume seguro.
 
-Durante uma prova não há música, o que deixa espaço para os avisos que importam.
+Durante uma prova não há música, o que deixa espaço para o próprio lugar.
+
+## O som de um lugar
+
+Vento, cachoeiras e tráfego distante são a mesma coisa: ruído por um filtro passa-baixa. Um filtro quase fechado dá uma cidade
+grave; um aberto dá água correndo. Mover o filtro devagar dá rajadas. `AmbienceSynth` gera um loop de 8 s por cenário.
+
+Um loop de ruído estala onde o fim encontra o começo, porque os dois não têm nada em comum. A solução é gerar um segundo a mais e
+misturá-lo sobre o primeiro. As rajadas usam números inteiros de ciclos por loop, então também se encontram.
+
+O som cresce com a altura e com o perigo, e sempre fica abaixo dos efeitos, porque um aviso precisa ser ouvido na tempestade.
+Quando os braços cansam, um coração bate a 75 Hz, cada vez mais rápido: o jogador sente o fôlego sem olhar a barra.
 
 ## Volumes
 

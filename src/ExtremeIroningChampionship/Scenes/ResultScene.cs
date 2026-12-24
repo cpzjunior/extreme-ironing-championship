@@ -32,6 +32,7 @@ public sealed class ResultScene : Scene
 {
     private const float CardSeconds = 0.55f;
     private const int CardCount = 5;
+    private const string CreativityKey = "score.creativity";
     private const float CardWidth = 212f;
 
     private readonly PerformanceResult _result;
@@ -56,7 +57,7 @@ public sealed class ResultScene : Scene
             ("score.quality", score.Quality, ScoreCard.MaxQuality),
             ("score.difficulty", score.Difficulty, ScoreCard.MaxDifficulty),
             ("score.style", score.Style, ScoreCard.MaxStyle),
-            ("score.creativity", score.Creativity, ScoreCard.MaxCreativity),
+            (CreativityKey, score.Creativity, ScoreCard.MaxCreativity),
             ("score.time", score.Time, ScoreCard.MaxTime),
         };
 
@@ -176,9 +177,18 @@ public sealed class ResultScene : Scene
         }
 
         renderer.DrawText(renderer.TitleFont, Format(points), new Vector2(center - 14f, 134f), theme.Text, TextAlign.Center, 0.7f);
-        var share = Math.Clamp(points / max, 0f, 1f);
-        renderer.FillRect(x + 16f, 204f, CardWidth - 32f, 8f, Color.Black * 0.4f);
-        renderer.FillRect(x + 16f, 204f, (CardWidth - 32f) * share, 8f, Color.Lerp(theme.Bad, theme.Good, share));
+        if (key == CreativityKey)
+        {
+            // Six icons say more than a bar: exactly what was shown and what was missing.
+            TechniqueIcons.DrawRow(renderer, _result.Techniques, new Vector2(center, 211f), 0.8f);
+        }
+        else
+        {
+            var share = Math.Clamp(points / max, 0f, 1f);
+            renderer.FillRect(x + 16f, 204f, CardWidth - 32f, 8f, Color.Black * 0.4f);
+            renderer.FillRect(x + 16f, 204f, (CardWidth - 32f) * share, 8f, Color.Lerp(theme.Bad, theme.Good, share));
+        }
+
         renderer.DrawText(renderer.UiFont, $"/ {max.ToString("0", CultureInfo.InvariantCulture)}", new Vector2(x + CardWidth - 12f, 176f), theme.TextDim, TextAlign.Right, 0.5f);
     }
 

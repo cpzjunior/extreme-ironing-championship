@@ -90,6 +90,27 @@ próprio `Update`; a mudança acontece no início do quadro seguinte.
 Tudo é desenhado em 1280x720 em um render target e depois escalado com barras pretas. As cenas nunca
 veem o tamanho da janela. As capturas leem esse alvo, então têm sempre o mesmo tamanho.
 
+O mundo também é desenhado com uma **matriz** (`WorldCamera.Transform`). Em um local de passar roupa, a câmera se
+aproxima e a imagem balança, mas nenhum código de desenho sabe disso: tudo é desenhado reto, e a matriz muda o
+resultado. A roupa usa o mesmo truque. `IroningView` trabalha em unidades de tecido, e uma matriz a coloca na tela.
+O mouse precisa da conversão inversa, que um teste compara com a primeira.
+
+## Atmosfera sem lista de partículas
+
+`Atmosphere` desenha chuva, neve, folhas, pássaros, tráfego e relâmpagos. Nada disso fica guardado. Cada gota calcula o
+próprio lugar a partir do índice e do tempo, e dá a volta quando sai da tela:
+
+```csharp
+var y = Wrap(hash / 1400 % 860 + time * speed - origin.Y, 860f) - 70f;
+```
+
+Nada é criado, atualizado ou removido, e o movimento da câmera é só mais uma subtração. Tudo fica em `Rendering/` porque
+não muda nenhuma regra: desligar nunca altera uma nota.
+
+Dois limites protegem as pessoas. O relâmpago é um clarão único que se apaga, com pelo menos quatro segundos entre um e
+outro, porque clarões rápidos podem fazer mal a pessoas com epilepsia fotossensível. E uma opção desliga clarões, tremor,
+balanço e clima para quem enjoa com movimento.
+
 ## Saves
 
 `JsonFileStore<T>` grava JSON legível na pasta de dados do aplicativo. A leitura sempre termina em

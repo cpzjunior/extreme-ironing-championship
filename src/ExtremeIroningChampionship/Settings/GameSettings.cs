@@ -63,7 +63,7 @@ public sealed class GameSettings
     /// <summary>Colors of the menus.</summary>
     public ThemeId Theme { get; set; } = ThemeId.Daylight;
 
-    /// <summary>Screen shake and flashes. Some players find motion effects uncomfortable.</summary>
+    /// <summary>Screen shake, sway, flashes, rain, snow and leaves. Some players find motion effects uncomfortable.</summary>
     public bool VisualEffects { get; set; } = true;
 
     /// <summary>Last choices made on the quick event screen.</summary>

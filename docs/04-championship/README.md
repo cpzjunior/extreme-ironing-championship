@@ -39,6 +39,16 @@ passes twice the first value. Repeating one trick fifty times gives 5 points at 
 points of style needs variety. Creativity counts only different techniques: six of them, 2.5 points
 each.
 
+| Command | In the air | At the board, with the iron down |
+|---|---|---|
+| X | Board spin | Arm to the sky |
+| Up + X | Somersault | Flamingo |
+| Down + X | Board surf | Bow |
+
+The first version showed creativity as a number, and a player asked how it worked. A number says how much, but
+not what to do next. Now six icons light up one by one, and a line shows the command of the first one missing.
+When a rule needs an explanation outside the game, the screen is where to fix it.
+
 ## The season
 
 Places give 10, 8, 6, 5, 4, 3, 2 and 1 points. The sum of the five events decides the title.
@@ -46,7 +56,7 @@ Places give 10, 8, 6, 5, 4, 3, 2 and 1 points. The sum of the five events decide
 | Event | Place needed | What is new |
 |---|---|---|
 | Forest | 6 | The basics; no moving platforms or rocks |
-| Water | 6 | Drifting rafts, more jolts |
+| Water | 6 | Drifting rafts, fragile platforms, more jolts |
 | Rocky | 5 | Limited stamina, rocks, stubborn creases |
 | Urban | 5 | Elevators, wind, silk that burns |
 | Freestyle | any | Your own mixture of everything |
@@ -76,11 +86,11 @@ place, starts tricks too late, forgets the iron. One number, the skill, controls
 
 | Skill | Forest | Water | Rocky | Urban | Freestyle |
 |---|---|---|---|---|---|
-| 0.00 | 42 | 44 | 41 | 37 | 38 |
-| 0.25 | 53 | 56 | 52 | 53 | 53 |
-| 0.50 | 75 | 78 | 75 | 75 | 72 |
-| 0.75 | 93 | 93 | 91 | 90 | 88 |
-| 1.00 | 98 | 98 | 98 | 98 | 95 |
+| 0.00 | 42 | 43 | 41 | 36 | 38 |
+| 0.25 | 54 | 56 | 52 | 54 | 54 |
+| 0.50 | 76 | 78 | 75 | 75 | 74 |
+| 0.75 | 93 | 92 | 91 | 90 | 88 |
+| 1.00 | 98 | 98 | 98 | 97 | 95 |
 
 The CPU of each skill also chooses its station: Safe below 0.35, Risky below 0.7 and Insane above. The
 Freestyle column uses the mountain, the silk dress and the gale.
@@ -92,7 +102,8 @@ real problems in the game:
 - rocks fell so often that tall walls could not be climbed;
 - on a floating raft, the athlete stood just below the end of the ladder and let go at once.
 
-After the fixes, all 12,600 finished. The CPU does not get tired of failing, so it finds what a playtest of
+After the fixes, all 12,600 finished. They were played again when the fragile platforms arrived: all finished, and
+no average moved by more than 2 points. The CPU does not get tired of failing, so it finds what a playtest of
 ten minutes misses.
 
 What simulation cannot say is whether the game is fun, or how a person compares with a skill of 0.5. Only

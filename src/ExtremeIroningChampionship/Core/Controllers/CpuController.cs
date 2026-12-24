@@ -109,6 +109,12 @@ public sealed class CpuController : IAthleteController
         }
 
         var next = course.Platforms[here + 1];
+        if (view.CrackedFor(here + 1) is not null)
+        {
+            // It fell under us a moment ago: wait until it is back.
+            return default;
+        }
+
         if (course.Links[here] == LinkKind.Jump && (next.IsMoving || platform.IsMoving) && !CanReach(view, next, athlete.Position, _misjudge))
         {
             // The platform is too far right now: wait for it to come back, close to the edge.

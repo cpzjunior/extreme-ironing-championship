@@ -6,7 +6,7 @@ Machine-oriented semantic index for retrieval agents.
 
 Extreme Ironing Championship: Flat Out Peril is a single-player 2D sports and adventure game written in C# with MonoGame (DesktopGL, .NET 10). It is a didactic game built with the skill create-didactic-monogame (https://github.com/cpzjunior/skills/tree/main/game-development/create-didactic-monogame), so its code is fully documented and its documentation explains design decisions, not only usage.
 
-An event has three phases: a side-view platforming course (run, variable jump, ladders, ropes, moving platforms, falling rocks, wind, stamina, air tricks), a board setup minigame (inverted pendulum) and an ironing minigame (a 16x10 grid with creases, heat, burns, steam, poses and announced jolts). Five scores add up to 100: quality 40, difficulty 20, style 15, creativity 15, time 10. The championship has five disciplines (Forest, Water, Rocky, Urban, Freestyle) and seven named rivals; quick events allow any scenery, garment, length and modifier.
+An event has three phases: a side-view platforming course (run, variable jump, ladders, ropes, moving platforms, fragile platforms, falling rocks, wind that grows with height, stamina, air tricks), a board setup minigame (inverted pendulum) and an ironing minigame (a 16x10 grid with creases, heat, burns, steam, poses and announced jolts). Five scores add up to 100: quality 40, difficulty 20, style 15, creativity 15, time 10. The championship has five disciplines (Forest, Water, Rocky, Urban, Freestyle) and seven named rivals; quick events allow any scenery, garment, length and modifier.
 
 The game implements the concept "Extreme Ironing Championship: Flat Out Peril" from the project-ideas repository: https://github.com/cpzjunior/project-ideas/tree/main/game-concepts/beginner/extreme-ironing-championship-flat-out-peril
 
@@ -19,6 +19,9 @@ The game implements the concept "Extreme Ironing Championship: Flat Out Peril" f
 * Entry points: `IroningGame.cs` (composition root), `Core/Performance.cs` (one event), `Core/EventRules.cs` (`EventRules` record and `RulesCatalog`), `Core/Course.cs` (platforms, climbables, `CourseGenerator`, `Weather`), `Core/Cloth.cs`, `Core/BoardSetup.cs`, `Core/IroningStation.cs`, `Core/Scoring.cs`, `Core/Championship/`, `Scenes/PerformanceScene.cs`.
 * Coordinates: one world unit is one pixel of the 1280x720 virtual screen; Y points down; the start is at (0, 0); `Rendering/WorldCamera.cs` converts to the screen.
 * Physics: fixed 1/60 s step; run 270, jump 620, gravity 1600, terminal speed 800, climb 150 units/s; platforms are one-way with a swept landing test; moving platforms, rocks and wind are pure functions of time.
+* Fragile platforms (`Platform.IsFragile`, `EventRules.FragileChance`) fall 1.2 s after landing and return 3.4 s after cracking; none in Forest; what follows one is always still, solid and one jump away. Falls end 720 units below the last solid platform.
+* Atmosphere (`Rendering/Atmosphere.cs`) is stateless and purely visual; the `VisualEffects` setting turns off shake, sway, lightning and weather. Ambient loops: `Audio/AmbienceSynth.cs` and `Audio/AmbienceService.cs`.
+* Creativity counts six techniques (`TechniquesShown` in `Core/Scoring.cs`), drawn by `Rendering/TechniqueIcons.cs` on the display and the result screen.
 * Every course has one route and three stations; `CourseGenerator.FairRockPeriod` guarantees a climbing window between rocks.
 * Rival scores come from averages measured with CPU events (`RivalCatalog.ExpectedScore`), kept in sync by `BalanceTests`.
 * Saves (`JsonFileStore<T>`, sanitized on load) in the application data folder `ExtremeIroningChampionship`: settings.json, championship.json (seed plus player scores only), records.json.
@@ -35,10 +38,10 @@ Each entry provides `slug` (canonical chapter identifier), `topics` (retrieval t
 
 ---
 
-EI-01 slug: architecture topics: game-architecture, monogame, csharp, layering, pure-core, dependency-rule, composition-root, event-bus, strategy-pattern, command-pattern, state-machine, records, data-driven-rules, virtual-screen, camera, seeded-randomness, persistence thesis: pure rules in Core are separated by folder from presentation; one command type serves keyboard, mouse, gamepad and CPU; every difference between events is a value in a record, so the simulation has no discipline-specific branches.
+EI-01 slug: architecture topics: game-architecture, monogame, csharp, layering, pure-core, dependency-rule, composition-root, event-bus, strategy-pattern, command-pattern, state-machine, records, data-driven-rules, virtual-screen, camera, transform-matrix, atmosphere, photosensitivity, seeded-randomness, persistence thesis: pure rules in Core are separated by folder from presentation; one command type serves keyboard, mouse, gamepad and CPU; every difference between events is a value in a record, so the simulation has no discipline-specific branches.
 source: docs/01-architecture/README.ai.md
 
-EI-02 slug: physics topics: game-loop, fixed-time-step, exponential-smoothing, variable-jump, coyote-time, jump-buffer, one-way-platforms, swept-collision, moving-platforms, pure-functions-of-time, course-generation, reachability, fair-hazards, stamina, inverted-pendulum, heat-grid, jolts thesis: movement forgives human timing, landing compares positions before and after the step, hazards are functions of time so fairness can be proven, and the two station minigames are a pendulum and a grid.
+EI-02 slug: physics topics: game-loop, fixed-time-step, exponential-smoothing, variable-jump, coyote-time, jump-buffer, one-way-platforms, swept-collision, moving-platforms, pure-functions-of-time, fragile-platforms, abyss, course-generation, reachability, fair-hazards, stamina, inverted-pendulum, heat-grid, jolts thesis: movement forgives human timing, landing compares positions before and after the step, hazards are functions of time so fairness can be proven, and the two station minigames are a pendulum and a grid.
 source: docs/02-physics/README.ai.md
 
 EI-03 slug: how-to topics: add-scenery, add-garment, add-modifier, add-trick, add-rival, add-text, add-language, add-scene, simulate-balance, screenshot, video, ffmpeg, publish-release thesis: common changes are recipes over a few known files, checked by tests.
@@ -47,5 +50,5 @@ source: docs/03-how-to/README.ai.md
 EI-04 slug: championship topics: scoring, risk-reward, diminishing-returns, qualification, points-table, rivals, skill-model, seed-based-save, retries, freestyle, balance-simulation, cpu-profile, debug-mode thesis: farther stations trade time and stability for difficulty points; rivals use score averages measured with CPU events; simulation of thousands of events tunes the difficulty and found two impossible situations.
 source: docs/04-championship/README.ai.md
 
-EI-05 slug: audio topics: procedural-audio, sound-synthesis, oscillators, sample-and-hold-noise, envelope, pcm-16-bit, music-composition, c-major-pentatonic, low-pass-filter, listening-comfort thesis: every effect is one line of synthesis parameters and the menu music is an original 116 BPM C major march described as data and protected by tests.
+EI-05 slug: audio topics: procedural-audio, sound-synthesis, oscillators, sample-and-hold-noise, envelope, pcm-16-bit, music-composition, c-major-pentatonic, low-pass-filter, listening-comfort, ambient-loops, heartbeat thesis: every effect is one line of synthesis parameters and the menu music is an original 116 BPM C major march described as data and protected by tests.
 source: docs/05-audio/README.ai.md

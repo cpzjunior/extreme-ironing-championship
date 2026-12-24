@@ -12,8 +12,12 @@ public sealed class PerformanceHud
 {
     private const float MessageSeconds = 1.4f;
 
+    /// <summary>The glow lasts a little more than one second.</summary>
+    private const float GlowSpeed = 0.8f;
+
     private readonly GameServices _services;
     private readonly List<Message> _messages = new();
+    private readonly float[] _glow = new float[TechniquesShown.Total];
 
     /// <summary>A text that floats up and fades out.</summary>
     private sealed record Message(string Text, Vector2 Position, Color Color)
@@ -45,13 +49,22 @@ public sealed class PerformanceHud
         _messages.Add(new Message(text, position, color));
     }
 
-    /// <summary>Ages the messages.</summary>
+    /// <summary>Makes an icon glow: a new technique was shown.</summary>
+    /// <param name="icon">Position in the row of <see cref="TechniqueIcons"/>.</param>
+    public void Celebrate(int icon) => _glow[icon] = 1f;
+
+    /// <summary>Ages the messages and the glow of the icons.</summary>
     /// <param name="deltaSeconds">Frame duration.</param>
     public void Update(float deltaSeconds)
     {
         foreach (var message in _messages)
         {
             message.Age += deltaSeconds;
+        }
+
+        for (var i = 0; i < _glow.Length; i++)
+        {
+            _glow[i] = MathF.Max(0f, _glow[i] - deltaSeconds * GlowSpeed);
         }
 
         _messages.RemoveAll(message => message.Age >= MessageSeconds);
@@ -94,10 +107,11 @@ public sealed class PerformanceHud
         if (performance.Phase is PerformancePhase.Countdown or PerformancePhase.Approach || performance.Phase == PerformancePhase.Ironing)
         {
             DrawControls(renderer, performance.Phase);
+            DrawNextTechnique(renderer, performance);
         }
     }
 
-    /// <summary>Clock on the left, name in the middle, style and creativity on the right.</summary>
+    /// <summary>Clock on the left, name in the middle, style and the creativity icons on the right.</summary>
     private void DrawTopBar(Renderer renderer, Performance performance, string caption)
     {
         var theme = renderer.Theme;
@@ -113,10 +127,11 @@ public sealed class PerformanceHud
         var judge = performance.Judge;
         var style = Text.Format(
             "hud.style",
-            ChampionshipScene.FormatScore(judge.Style, Text.Culture),
-            ChampionshipScene.FormatScore(judge.Creativity, Text.Culture));
-        var scale = ScreenDrawing.FitScale(renderer, renderer.UiFont, style, 420f, 0.66f);
-        renderer.DrawText(renderer.UiFont, style, new Vector2(1262f, 14f), theme.Text, TextAlign.Right, scale);
+            ChampionshipScene.FormatScore(judge.Style, Text.Culture));
+        const float iconsLeft = 1262f - TechniqueIcons.RowWidth;
+        TechniqueIcons.DrawRow(renderer, judge.Techniques, new Vector2(iconsLeft + TechniqueIcons.RowWidth / 2f, 25f), glow: _glow);
+        var scale = ScreenDrawing.FitScale(renderer, renderer.UiFont, style, 200f, 0.66f);
+        renderer.DrawText(renderer.UiFont, style, new Vector2(iconsLeft - 18f, 14f), theme.Text, TextAlign.Right, scale);
     }
 
     /// <summary>3, 2, 1 and what to do.</summary>
@@ -137,6 +152,7 @@ public sealed class PerformanceHud
 
         var athlete = performance.Athlete;
         var feet = camera.ToScreen(athlete.Position);
+        DrawAltitude(renderer, performance);
         if (athlete.Stamina < 0.999f)
         {
             renderer.FillRect(feet.X - 28f, feet.Y - 86f, 56f, 7f, Color.Black * 0.6f);
@@ -145,7 +161,7 @@ public sealed class PerformanceHud
 
         if (performance.Rules.Wind > 0f)
         {
-            DrawWind(renderer, Weather.WindAt(performance.WorldTime, performance.Rules.Wind) / performance.Rules.Wind);
+            DrawWind(renderer, Weather.WindAt(performance.WorldTime, performance.Rules.Wind) / performance.Rules.Wind * Weather.HeightFactor(athlete.Position.Y));
         }
 
         if (performance.StationHere is { } risk)
@@ -182,6 +198,23 @@ public sealed class PerformanceHud
         renderer.FillRect(left + width * progress - 3f, 58f, 6f, 22f, renderer.Theme.Text);
     }
 
+    /// <summary>
+    /// How high the athlete is, in meters. The start is already high: 24 units are one meter and
+    /// each scenery adds its own altitude.
+    /// </summary>
+    private void DrawAltitude(Renderer renderer, Performance performance)
+    {
+        var start = performance.Rules.Scenery switch
+        {
+            Scenery.Water => 140f,
+            Scenery.Rocky => 2400f,
+            Scenery.Urban => 210f,
+            _ => 35f,
+        };
+        var meters = (int)MathF.Max(0f, start - performance.Athlete.Position.Y / 24f);
+        renderer.DrawText(renderer.UiFont, Text.Format("hud.altitude", meters), new Vector2(1262f, 58f), renderer.Theme.Text, TextAlign.Right, 0.66f);
+    }
+
     /// <summary>An arrow whose length and side show the wind.</summary>
     private void DrawWind(Renderer renderer, float wind)
     {
@@ -199,18 +232,18 @@ public sealed class PerformanceHud
         var station = performance.Station!;
         var cloth = station.Cloth;
 
-        renderer.FillRect(300f, 58f, 680f, 104f, theme.Panel * 0.86f);
-        DrawGauge(renderer, 330f, 68f, Text.Get("hud.smooth"), cloth.Smoothness, theme.Good, $"{(int)(cloth.Smoothness * 100f)}%");
+        renderer.FillRect(640f, 58f, 620f, 104f, theme.Panel * 0.86f);
+        DrawGauge(renderer, 660f, 68f, Text.Get("hud.smooth"), cloth.Smoothness, theme.Good, $"{(int)(cloth.Smoothness * 100f)}%");
         var heat = IroningView.HeatUnderIron(station);
-        DrawGauge(renderer, 330f, 98f, Text.Get("hud.heat"), heat, Color.Lerp(theme.Accent, theme.Bad, heat), string.Empty);
-        DrawGauge(renderer, 330f, 128f, Text.Get("hud.steam"), station.Steam, new Color(130, 200, 255), string.Empty);
+        DrawGauge(renderer, 660f, 98f, Text.Get("hud.heat"), heat, Color.Lerp(theme.Accent, theme.Bad, heat), string.Empty);
+        DrawGauge(renderer, 660f, 128f, Text.Get("hud.steam"), station.Steam, new Color(130, 200, 255), string.Empty);
 
         if (station.Pose is { } pose)
         {
             var name = Text.Get($"pose.{pose}");
-            renderer.DrawText(renderer.UiFont, name, new Vector2(1130f, 230f), theme.Accent, TextAlign.Center, ScreenDrawing.FitScale(renderer, renderer.UiFont, name, 210f, 0.7f));
-            renderer.FillRect(1060f, 262f, 140f, 7f, Color.Black * 0.5f);
-            renderer.FillRect(1060f, 262f, 140f * station.PoseElapsed / IroningStation.PoseSeconds, 7f, theme.Accent);
+            renderer.DrawText(renderer.UiFont, name, new Vector2(300f, 236f), theme.Accent, TextAlign.Center, ScreenDrawing.FitScale(renderer, renderer.UiFont, name, 420f, 0.8f));
+            renderer.FillRect(230f, 268f, 140f, 7f, Color.Black * 0.5f);
+            renderer.FillRect(230f, 268f, 140f * station.PoseElapsed / IroningStation.PoseSeconds, 7f, theme.Accent);
         }
 
         if (station.JoltCountdown is { } countdown)
@@ -226,8 +259,8 @@ public sealed class PerformanceHud
     /// <summary>A labeled bar.</summary>
     private static void DrawGauge(Renderer renderer, float x, float y, string label, float value, Color color, string number)
     {
-        const float labelWidth = 190f;
-        const float barWidth = 360f;
+        const float labelWidth = 170f;
+        const float barWidth = 340f;
         var scale = ScreenDrawing.FitScale(renderer, renderer.UiFont, label, labelWidth - 10f, 0.62f);
         renderer.DrawText(renderer.UiFont, label, new Vector2(x, y), renderer.Theme.Text, TextAlign.Left, scale);
         renderer.FillRect(x + labelWidth, y + 5f, barWidth, 14f, Color.Black * 0.45f);
@@ -243,6 +276,66 @@ public sealed class PerformanceHud
         renderer.FillRect(0f, 684f, renderer.Width, 36f, renderer.Theme.Panel * 0.8f);
         var scale = ScreenDrawing.FitScale(renderer, renderer.UiFont, help, 1240f, 0.62f);
         renderer.DrawText(renderer.UiFont, help, new Vector2(640f, 690f), renderer.Theme.Text, TextAlign.Center, scale);
+    }
+
+    /// <summary>
+    /// How to do the first technique that is still missing in this phase. It disappears when
+    /// there is nothing left to teach.
+    /// </summary>
+    private void DrawNextTechnique(Renderer renderer, Performance performance)
+    {
+        var shown = performance.Judge.Techniques;
+        string? hint = null;
+        if (performance.Phase == PerformancePhase.Ironing)
+        {
+            foreach (var pose in Enum.GetValues<PoseKind>())
+            {
+                if (!shown.Has(pose))
+                {
+                    hint = TechniqueHint("hud.nextPose", (int)pose, $"pose.{pose}", isIroning: true);
+                    break;
+                }
+            }
+        }
+        else
+        {
+            foreach (var trick in Enum.GetValues<TrickKind>())
+            {
+                if (!shown.Has(trick))
+                {
+                    hint = TechniqueHint("hud.nextTrick", (int)trick, $"trick.{trick}", isIroning: false);
+                    break;
+                }
+            }
+        }
+
+        if (hint is null)
+        {
+            return;
+        }
+
+        var scale = ScreenDrawing.FitScale(renderer, renderer.UiFont, hint, 1000f, 0.6f);
+        var width = renderer.MeasureWidth(renderer.UiFont, hint, scale) + 32f;
+        renderer.FillRect(640f - width / 2f, 650f, width, 30f, renderer.Theme.Panel * 0.8f);
+        renderer.DrawText(renderer.UiFont, hint, new Vector2(640f, 654f), renderer.Theme.Accent, TextAlign.Center, scale);
+    }
+
+    /// <summary>
+    /// Command, name and value of a technique. Tricks and poses share the same three commands,
+    /// in the same order: no direction, up and down.
+    /// </summary>
+    private string TechniqueHint(string key, int direction, string nameKey, bool isIroning)
+    {
+        // With the mouse on the iron, the direction comes from the keys W and S.
+        var usesLetters = isIroning && _services.Settings.Control == Settings.ControlScheme.Mouse;
+        var command = direction switch
+        {
+            1 => usesLetters ? "W + X" : Text.Format("command.up", "X"),
+            2 => usesLetters ? "S + X" : Text.Format("command.down", "X"),
+            _ => "X",
+        };
+        var points = ChampionshipScene.FormatScore(StyleJudge.TechniquePoints, Text.Culture);
+        return Text.Format(key, command, Text.Get(nameKey), points);
     }
 
     /// <summary>Name of the action button on the chosen device.</summary>

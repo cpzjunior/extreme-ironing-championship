@@ -88,6 +88,43 @@ public class PerformanceTests
     }
 
     [Fact]
+    public void A_fragile_platform_cracks_falls_and_comes_back()
+    {
+        var bus = new EventBus();
+        var cracks = Listen<PlatformCracked>(bus);
+        var breaks = Listen<PlatformBroke>(bus);
+        var (performance, index) = LandOnFragile(bus);
+
+        Assert.Equal(index, Assert.Single(cracks).Index);
+        Assert.Equal(index, performance.Athlete.StandingOn);
+
+        performance.Run(default, Performance.CrumbleSeconds + 0.05f);
+        Assert.Single(breaks);
+        Assert.Null(performance.Athlete.StandingOn);
+
+        performance.Run(default, Performance.RebuildSeconds);
+        Assert.Null(performance.CrackedFor(index));
+    }
+
+    [Fact]
+    public void Falling_from_a_fragile_platform_returns_to_the_last_solid_one()
+    {
+        var bus = new EventBus();
+        var plummets = Listen<Plummeting>(bus);
+        var (performance, index) = LandOnFragile(bus);
+
+        while (performance.Falls == 0)
+        {
+            performance.Step(default, TestTools.Step);
+        }
+
+        Assert.Single(plummets);
+        Assert.False(performance.IsPlummeting);
+        Assert.NotEqual(index, performance.Athlete.StandingOn);
+        Assert.True(performance.Athlete.IsOnGround);
+    }
+
+    [Fact]
     public void A_fast_fall_never_passes_through_a_platform()
     {
         var performance = TestTools.Started();
@@ -118,6 +155,22 @@ public class PerformanceTests
         late.Run(HoldJump, 0.3f);
         Assert.Equal(0, late.Judge.TricksLanded);
         Assert.True(late.Athlete.Dazed > 0f);
+    }
+
+    [Fact]
+    public void Only_the_first_trick_of_a_kind_is_new()
+    {
+        var bus = new EventBus();
+        var landed = Listen<TrickLanded>(bus);
+        var performance = TestTools.Started(events: bus);
+        for (var i = 0; i < 2; i++)
+        {
+            performance.Step(Jump, TestTools.Step);
+            performance.Step(HoldJump with { TrickPressed = true }, TestTools.Step);
+            performance.Run(HoldJump, 1f);
+        }
+
+        Assert.Equal(new[] { true, false }, landed.ConvertAll(trick => trick.IsNew));
     }
 
     [Fact]
@@ -247,6 +300,24 @@ public class PerformanceTests
         }
 
         return highest;
+    }
+
+    /// <summary>Drops the athlete on the first fragile platform of a mountain course.</summary>
+    private static (Performance Performance, int Index) LandOnFragile(IEventBus bus)
+    {
+        var performance = TestTools.Started(RulesCatalog.For(Discipline.Rocky) with { RockPeriod = 0f }, events: bus);
+        for (var i = 0; i < performance.Course.Platforms.Count; i++)
+        {
+            if (performance.Course.Platforms[i].IsFragile)
+            {
+                performance.Athlete.StandingOn = null;
+                performance.Athlete.Position = performance.Course.Platforms[i].CenterAt(performance.WorldTime) - new Vector2(0f, 5f);
+                performance.Run(default, 0.2f);
+                return (performance, i);
+            }
+        }
+
+        throw new InvalidOperationException("No fragile platform in this course.");
     }
 
     /// <summary>Puts the athlete at the foot of the first wall and grabs it.</summary>

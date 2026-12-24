@@ -18,7 +18,7 @@ Add(SoundCue.Jump, ToneGenerator.Generate(380f, 620f, 0.09f, Waveform.Triangle, 
 |---|---|---|
 | Triangle | A soft flute | Jumps, tricks, menus |
 | Square | An old arcade | Stumbles, warnings |
-| Noise | Air and impacts | Steam, landings, rocks, burns |
+| Noise | Air and impacts | Steam, rocks, cracks, thunder, burns |
 
 The ear reads the direction of the sweep. Up is good or upwards: jump, trick, station ready. Down is bad or
 downwards: stumble, fall, defeat.
@@ -46,7 +46,21 @@ filter removes the harsh edge.
 Menu music is heard hundreds of times, so the tests protect the comfort of the listener: nothing above G5, only
 notes of the scale in the melody, every note inside the loop and a safe volume.
 
-During an event there is no music, which leaves room for the warnings that matter.
+During an event there is no music, which leaves room for the place itself.
+
+## The sound of a place
+
+Wind, waterfalls and distant traffic are the same thing: noise through a low-pass filter. A filter that is almost
+closed gives a deep city; an open one gives rushing water. Moving it slowly gives gusts. `AmbienceSynth` renders one
+loop of 8 s per scenery.
+
+A loop of noise clicks where the end meets the beginning, because the two have nothing in common. The solution is to
+render one extra second and mix it over the first one. The gusts use whole numbers of cycles per loop, so they also
+meet.
+
+The sound grows with the height and with the danger, and always stays below the effects, because a warning must be
+heard over the storm. When the arms get tired, a heart beats at 75 Hz, faster and faster: the player feels the stamina
+without looking at the bar.
 
 ## Volumes
 

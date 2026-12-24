@@ -18,17 +18,20 @@ foi feito assim.
 - **Escolha o seu risco:** todo percurso tem três locais (Seguro, Arriscado e Insano). O mais
   distante vale mais, mas balança mais e custa tempo.
 - **Manobras e poses:** três manobras no ar e três poses na tábua. Variar compensa: cada
-  repetição vale metade.
+  repetição vale metade, e seis ícones mostram quais técnicas ainda faltam.
 - **Passadoria com consequências:** o tecido esquenta e queima, as cruzes azuis pedem vapor, e o
   ferro que não é levantado antes de um solavanco escorrega.
+- **Sensação de perigo:** um abismo com altímetro, tempestade, neve e chuva, plataformas que racham
+  e caem, uma tábua que balança, vento e batimentos cardíacos. Tudo que é visual pode ser acalmado
+  nas opções.
 - **Campeonato mundial:** Floresta, Água, Rocha, Urbana e a final Freestyle, em que você escolhe
   o lugar, a roupa e o risco. Alcance a colocação exigida para avançar; a soma dos pontos decide
   o título.
 - **Prova rápida:** qualquer lugar, roupa, tamanho de percurso e regra especial (ventania, chuva
   de pedras, braços cansados, ferro turbo, baixa gravidade, caos), com um recorde por lugar.
 - **Opções:** 5 idiomas (English, Português, Español, Italiano, Deutsch); volumes geral, da música
-  e dos efeitos; teclado, teclado + mouse ou gamepad; tela cheia; 4 temas de cores; chave para o
-  tremor da tela; e apagar o progresso.
+  e dos efeitos; teclado, teclado + mouse ou gamepad; tela cheia; 4 temas de cores; chave para
+  tremor, balanço, clarões e clima; e apagar o progresso.
 - **Sem arquivos de arte ou som:** tudo é desenhado com formas e sintetizado em código.
 
 ## Requisitos
@@ -70,6 +73,7 @@ Dicas:
 - Segure para cima perto de um tronco, escada, parede ou corda para se agarrar. Os braços cansam:
   olhe a barra verde.
 - Comece a manobra no início do pulo. Pousar no meio dela é um tropeço.
+- Bordas laranja são frágeis: você tem 1,2 s para sair. Elas voltam depois.
 - Não pare o ferro. Quando a faixa vermelha aparecer, levante-o.
 - Você decide quando está bom: entregue a roupa antes que o tempo coma os pontos.
 

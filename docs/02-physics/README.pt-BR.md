@@ -73,6 +73,28 @@ Para uma parede de 300 unidades: 370 / 380 + 300 / 150 + 1 = 3,97 s. A primeira 
 na chuva de pedras. A CPU ficava presa ao pé das paredes, e tinha razão: ninguém conseguiria subir.
 `FairRockPeriod` agora garante a janela, e um teste prova isso.
 
+## Plataformas que cedem
+
+Algumas plataformas têm bordas laranja. Elas racham no primeiro toque, caem depois de 1,2 s e voltam 3,4 s depois da
+rachadura. A mais larga leva 220 / 270 = 0,8 s para atravessar, então há tempo para correr, mas não para pensar duas vezes.
+
+O perigo precisa ser justo, então o gerador segue três regras:
+
+- o que vem depois de uma plataforma frágil é parado, sólido e está a um pulo simples: nunca uma balsa para esperar ou uma
+  parede para escalar;
+- os locais de passar roupa e os fins de escalada nunca quebram;
+- depois de uma queda, o atleta volta à última plataforma **sólida**.
+
+A Floresta não tem nenhuma, porque a primeira prova ensina o básico.
+
+## A queda
+
+Uma queda terminava 380 unidades abaixo da última plataforma, na hora. Era prático e inofensivo. Agora, nessa profundidade,
+a queda não tem mais salvação, mas continua até 720 unidades: a câmera mergulha, a luz vai embora e só então o atleta volta.
+Custa cerca de meio segundo a mais, e a penalidade é a mesma, 3 s. O abismo parece mais fundo porque o jogador o vê.
+
+O vento também cresce com a altura, até 50% a mais a 1200 unidades acima do início.
+
 ## Fôlego
 
 Escalar gasta fôlego, ficar parado gasta metade e o chão devolve. Na Rocha, os braços duram 3,6 s e a

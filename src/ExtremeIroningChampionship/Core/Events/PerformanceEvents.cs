@@ -30,7 +30,8 @@ public readonly record struct TrickStarted(TrickKind Kind);
 /// <param name="Kind">Which trick.</param>
 /// <param name="Points">Style points earned.</param>
 /// <param name="Position">Where.</param>
-public readonly record struct TrickLanded(TrickKind Kind, float Points, Vector2 Position);
+/// <param name="IsNew">True the first time in the event: it also earns creativity.</param>
+public readonly record struct TrickLanded(TrickKind Kind, float Points, Vector2 Position, bool IsNew);
 
 /// <summary>The athlete landed in the middle of a trick.</summary>
 /// <param name="Position">Where.</param>
@@ -39,6 +40,18 @@ public readonly record struct Stumbled(Vector2 Position);
 /// <summary>A rock hit the athlete.</summary>
 /// <param name="Position">Where.</param>
 public readonly record struct HitByRock(Vector2 Position);
+
+/// <summary>A fragile platform cracked under the athlete: it will fall soon.</summary>
+/// <param name="Index">Which platform.</param>
+public readonly record struct PlatformCracked(int Index);
+
+/// <summary>A fragile platform fell.</summary>
+/// <param name="Index">Which platform.</param>
+public readonly record struct PlatformBroke(int Index);
+
+/// <summary>The athlete is falling into the abyss and nothing can be done anymore.</summary>
+/// <param name="Position">Where.</param>
+public readonly record struct Plummeting(Vector2 Position);
 
 /// <summary>The athlete fell off the course and returned to the last platform.</summary>
 /// <param name="Position">Where the fall ended.</param>
@@ -70,7 +83,8 @@ public readonly record struct Jolted(bool Dodged);
 /// <summary>A pose was held until the end.</summary>
 /// <param name="Kind">Which pose.</param>
 /// <param name="Points">Style points earned.</param>
-public readonly record struct PoseHeld(PoseKind Kind, float Points);
+/// <param name="IsNew">True the first time in the event: it also earns creativity.</param>
+public readonly record struct PoseHeld(PoseKind Kind, float Points, bool IsNew);
 
 /// <summary>The event is over.</summary>
 /// <param name="Result">Scores and statistics.</param>

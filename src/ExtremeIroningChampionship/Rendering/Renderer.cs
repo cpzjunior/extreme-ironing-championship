@@ -97,7 +97,7 @@ public sealed class Renderer : IDisposable
     {
         _device.SetRenderTarget(_target);
         _device.Clear(Theme.Background);
-        _batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp);
+        BeginBatch(null);
     }
 
     /// <summary>Finishes the frame and copies the virtual screen to the window.</summary>
@@ -296,11 +296,15 @@ public sealed class Renderer : IDisposable
     public void FillVerticalGradient(Rectangle rectangle, Color top, Color bottom)
     {
         const int bands = 32;
-        var bandHeight = rectangle.Height / (float)bands;
         for (var i = 0; i < bands; i++)
         {
             var color = Color.Lerp(top, bottom, (i + 0.5f) / bands);
-            FillRect(rectangle.X, rectangle.Y + i * bandHeight, rectangle.Width, bandHeight + 1f, color);
+
+            // Whole pixels that touch but never overlap: with translucent colors, an overlap
+            // of one pixel would be drawn twice and show up as a line.
+            var from = rectangle.Height * i / bands;
+            var to = rectangle.Height * (i + 1) / bands;
+            FillRect(new Rectangle(rectangle.X, rectangle.Y + from, rectangle.Width, to - from), color);
         }
     }
 
@@ -331,6 +335,25 @@ public sealed class Renderer : IDisposable
         var origin = new Vector2(TriangleTextureSize / 2f, TriangleTextureSize);
         var scale = new Vector2(width / TriangleTextureSize, height / TriangleTextureSize);
         _batch.Draw(_triangle, baseCenter, null, color, 0f, origin, scale, SpriteEffects.None, 0f);
+    }
+
+    /// <summary>
+    /// Applies a matrix (zoom, rotation, movement) to everything drawn until
+    /// <see cref="PopTransform"/>. The pending shapes are sent first, because a batch has a
+    /// single matrix.
+    /// </summary>
+    /// <param name="transform">The matrix.</param>
+    public void PushTransform(Matrix transform)
+    {
+        _batch.End();
+        BeginBatch(transform);
+    }
+
+    /// <summary>Returns to normal drawing.</summary>
+    public void PopTransform()
+    {
+        _batch.End();
+        BeginBatch(null);
     }
 
     /// <summary>
@@ -482,6 +505,10 @@ public sealed class Renderer : IDisposable
         texture.SetData(data);
         return texture;
     }
+
+    /// <summary>Starts a batch with the settings every shape uses.</summary>
+    private void BeginBatch(Matrix? transform) =>
+        _batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, transformMatrix: transform);
 
     /// <summary>Generates a white triangle texture (point up) with soft sides.</summary>
     private static Texture2D CreateTriangleTexture(GraphicsDevice device, int size)

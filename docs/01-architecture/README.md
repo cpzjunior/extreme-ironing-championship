@@ -89,6 +89,27 @@ middle of its own `Update`; the change happens at the start of the next frame.
 Everything is drawn at 1280x720 into a render target and then scaled with black bars. Scenes never
 see the size of the window. Captures read this target, so they always have the same size.
 
+The world is also drawn with a **matrix** (`WorldCamera.Transform`). At a station, the camera comes closer
+and the picture sways, but no drawing code knows about it: everything is drawn straight, and the matrix
+changes the result. The garment uses the same trick. `IroningView` works in cloth units, and one matrix
+puts it on the screen. The mouse needs the opposite conversion, which a test compares with the first one.
+
+## Atmosphere without a particle list
+
+`Atmosphere` draws rain, snow, leaves, birds, traffic and lightning. None of them is stored anywhere. Each
+drop calculates its place from its index and the time, and wraps around when it leaves the screen:
+
+```csharp
+var y = Wrap(hash / 1400 % 860 + time * speed - origin.Y, 860f) - 70f;
+```
+
+Nothing is created, updated or removed, and the camera moving is just another subtraction. It is all in
+`Rendering/` because it changes no rule: turning it off never changes a score.
+
+Two limits protect people. The lightning is a single flash that fades, at least four seconds apart, because
+fast flashes can hurt people with photosensitive epilepsy. And one option turns off flashes, shake, sway and
+weather for anybody who gets sick with motion.
+
 ## Saves
 
 `JsonFileStore<T>` writes readable JSON to the application data folder. Loading always ends in

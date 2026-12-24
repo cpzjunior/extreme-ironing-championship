@@ -35,23 +35,31 @@ public static class WorldArt
     {
         var palette = SceneryPalette.Of(scenery);
         renderer.FillVerticalGradient(new Rectangle(0, 0, renderer.Width, renderer.Height), palette.SkyTop, palette.SkyBottom);
-        renderer.FillCircle(new Vector2(1010f, 130f), 48f, Color.White * 0.55f);
+        if (scenery != Scenery.Water)
+        {
+            renderer.FillCircle(new Vector2(1010f, 130f), 48f, Color.White * (scenery == Scenery.Urban ? 0.8f : 0.5f));
+        }
 
         for (var i = 0; i < 7; i++)
         {
             var x = Wrap(i * 250f + time * (6f + i) - origin.X * 0.05f, 1700f) - 200f;
             var y = 70f + Hash(i) % 170;
-            renderer.FillEllipse(new Vector2(x, y), 74f, 18f, Color.White * 0.35f);
-            renderer.FillEllipse(new Vector2(x + 34f, y - 11f), 42f, 18f, Color.White * 0.35f);
+            var isStorm = scenery is Scenery.Water or Scenery.Urban;
+            var cloud = isStorm ? Color.Lerp(palette.SkyTop, Color.Black, 0.25f) * 0.7f : Color.White * 0.35f;
+            var size = isStorm ? 2.2f : 1f;
+            renderer.FillEllipse(new Vector2(x, y), 74f * size, 18f * size, cloud);
+            renderer.FillEllipse(new Vector2(x + 34f * size, y - 11f * size), 42f * size, 18f * size, cloud);
         }
 
         // Layers rise a little when the athlete climbs, which gives a sense of height.
-        DrawLayer(renderer, scenery, palette.Far, origin.X * 0.15f, 520f - origin.Y * 0.06f, 230f, 0.75f, 11);
-        DrawLayer(renderer, scenery, palette.Near, origin.X * 0.35f, 650f - origin.Y * 0.14f, 190f, 1f, 57);
+        DrawLayer(renderer, scenery, palette.Far, origin.X * 0.08f, 470f - origin.Y * 0.05f, 210f, 0.6f, 23, 0.55f);
+        DrawLayer(renderer, scenery, palette.Far, origin.X * 0.15f, 560f - origin.Y * 0.1f, 230f, 0.75f, 11);
+        DrawMistBand(renderer, palette, 560f - origin.Y * 0.1f, 0.35f);
+        DrawLayer(renderer, scenery, palette.Near, origin.X * 0.35f, 640f - origin.Y * 0.22f, 190f, 1f, 57);
 
         if (scenery == Scenery.Water)
         {
-            var sea = Math.Clamp(560f - origin.Y * 0.14f, 330f, 1200f);
+            var sea = Math.Clamp(600f - origin.Y * 0.22f, 330f, 1200f);
             renderer.FillRect(0f, sea, renderer.Width, MathF.Max(0f, renderer.Height - sea), palette.Near);
             for (var i = 0; i < 46; i++)
             {
@@ -65,11 +73,12 @@ public static class WorldArt
     /// <summary>Draws the part of the course that is on the screen.</summary>
     /// <param name="renderer">Where to draw.</param>
     /// <param name="camera">Camera.</param>
-    /// <param name="course">The course.</param>
     /// <param name="scenery">Scenery to paint.</param>
-    /// <param name="worldTime">Time of the event, which moves platforms and rocks.</param>
-    public static void DrawCourse(Renderer renderer, WorldCamera camera, Course course, Scenery scenery, float worldTime)
+    /// <param name="view">The event, which moves platforms and rocks.</param>
+    public static void DrawCourse(Renderer renderer, WorldCamera camera, Scenery scenery, IPerformanceView view)
     {
+        var course = view.Course;
+        var worldTime = view.WorldTime;
         var palette = SceneryPalette.Of(scenery);
         for (var i = 0; i < course.Platforms.Count; i++)
         {
@@ -80,6 +89,10 @@ public static class WorldArt
                 DrawSupport(renderer, camera.ToScreen(left), platform, scenery, palette, i);
             }
         }
+
+        // Between the supports and the platforms: trunks and walls disappear into the abyss,
+        // but nothing the player stands on is ever hidden.
+        DrawAbyss(renderer, palette, worldTime);
 
         foreach (var climbable in course.Climbables)
         {
@@ -95,12 +108,17 @@ public static class WorldArt
             var left = platform.LeftAt(worldTime);
             if (camera.Sees(left.X, left.X + platform.Width))
             {
-                DrawPlatform(renderer, camera.ToScreen(left), platform, scenery, palette, i);
+                DrawPlatform(renderer, camera.ToScreen(left), platform, scenery, palette, i, view.CrackedFor(i));
             }
         }
 
         foreach (var climbable in course.Climbables)
         {
+            if (climbable is { RockPeriod: > 0f } && camera.Sees(climbable.X - 20f, climbable.X + 20f))
+            {
+                DrawPebbles(renderer, camera, climbable, worldTime);
+            }
+
             if (climbable?.RockAt(worldTime) is { } rockY && camera.Sees(climbable.X - 20f, climbable.X + 20f))
             {
                 var rock = camera.ToScreen(new Vector2(climbable.X, rockY));
@@ -118,8 +136,9 @@ public static class WorldArt
     }
 
     /// <summary>One row of distant shapes: hills, islands, peaks or buildings.</summary>
-    private static void DrawLayer(Renderer renderer, Scenery scenery, Color color, float scroll, float baseline, float height, float density, int seed)
+    private static void DrawLayer(Renderer renderer, Scenery scenery, Color color, float scroll, float baseline, float height, float density, int seed, float opacity = 1f)
     {
+        color *= opacity;
         var spacing = 150f / density;
         var first = (int)MathF.Floor(scroll / spacing) - 2;
         var count = (int)(renderer.Width / spacing) + 5;
@@ -209,9 +228,22 @@ public static class WorldArt
     }
 
     /// <summary>The surface to stand on. The top edge is always bright: it is what players look for.</summary>
-    private static void DrawPlatform(Renderer renderer, Vector2 left, Platform platform, Scenery scenery, SceneryPalette palette, int index)
+    private static void DrawPlatform(Renderer renderer, Vector2 left, Platform platform, Scenery scenery, SceneryPalette palette, int index, float? cracked)
     {
         var width = platform.Width;
+        if (cracked is { } elapsed)
+        {
+            if (elapsed >= Performance.CrumbleSeconds)
+            {
+                DrawFallingPieces(renderer, left, platform, palette, elapsed - Performance.CrumbleSeconds);
+                return;
+            }
+
+            // The trembling grows until the fall.
+            var strength = 1f + 3f * elapsed / Performance.CrumbleSeconds;
+            left += new Vector2(MathF.Sin(elapsed * 70f), MathF.Cos(elapsed * 57f)) * strength;
+        }
+
         switch (scenery)
         {
             case Scenery.Water:
@@ -238,6 +270,11 @@ public static class WorldArt
 
         renderer.FillRect(left.X, left.Y, width, 5f, palette.Surface);
 
+        if (platform.IsFragile)
+        {
+            DrawCracks(renderer, left, width, index, cracked ?? 0f);
+        }
+
         if (platform.IsMoving)
         {
             // Chevrons tell a moving platform apart before it moves.
@@ -247,6 +284,85 @@ public static class WorldArt
         if (platform.Station is { } risk)
         {
             DrawStationSign(renderer, new Vector2(left.X + width - 34f, left.Y), risk);
+        }
+    }
+
+    /// <summary>
+    /// Fragile platforms are recognizable before the first step: a warm warning edge with gaps
+    /// and dark cracks, which grow once somebody is on them.
+    /// </summary>
+    private static void DrawCracks(Renderer renderer, Vector2 left, float width, int index, float elapsed)
+    {
+        var growth = 0.45f + 0.55f * Math.Clamp(elapsed / Performance.CrumbleSeconds, 0f, 1f);
+        for (var x = 0f; x < width - 6f; x += 22f)
+        {
+            renderer.FillRect(left.X + x, left.Y, MathF.Min(13f, width - x), 5f, new Color(255, 150, 70));
+        }
+
+        for (var i = 0; i < 5; i++)
+        {
+            var x = left.X + width * (i + 0.5f) / 5f;
+            var lean = (Hash(index * 13 + i) % 20 - 10) * growth;
+            var middle = new Vector2(x + lean, left.Y + 9f * growth);
+            renderer.DrawLine(new Vector2(x, left.Y), middle, new Color(30, 20, 20), 3f);
+            renderer.DrawLine(middle, new Vector2(x - lean * 0.5f, left.Y + 20f * growth), new Color(30, 20, 20), 2.5f);
+        }
+    }
+
+    /// <summary>Four pieces that spin down and fade; a faint outline marks where the platform will return.</summary>
+    private static void DrawFallingPieces(Renderer renderer, Vector2 left, Platform platform, SceneryPalette palette, float elapsed)
+    {
+        const int pieces = 4;
+        var pieceWidth = platform.Width / pieces;
+        var opacity = Math.Clamp(1f - elapsed / 0.9f, 0f, 1f);
+        for (var i = 0; i < pieces; i++)
+        {
+            var center = left + new Vector2((i + 0.5f) * pieceWidth + (i - 1.5f) * 30f * elapsed, 8f + 700f * elapsed * elapsed + i % 2 * 40f * elapsed);
+            renderer.FillRotatedRect(center, pieceWidth - 4f, 15f, palette.Body * opacity, (i % 2 == 0 ? 2.4f : -1.9f) * elapsed);
+        }
+
+        for (var x = 0f; x < platform.Width; x += 26f)
+        {
+            renderer.FillRect(left.X + x, left.Y, 12f, 2f, new Color(255, 150, 70) * 0.5f);
+        }
+    }
+
+    /// <summary>Pebbles run a little ahead of each rock: a warning that belongs to the mountain, not to the display.</summary>
+    private static void DrawPebbles(Renderer renderer, WorldCamera camera, Climbable climbable, float worldTime)
+    {
+        for (var i = 0; i < 5; i++)
+        {
+            if (climbable.RockAt(worldTime + 0.14f + i * 0.09f) is { } y)
+            {
+                var side = Hash(i + (int)climbable.X) % 34 - 17;
+                renderer.FillCircle(camera.ToScreen(new Vector2(climbable.X + side, y)), 2.5f + i % 3, new Color(214, 190, 164));
+            }
+        }
+    }
+
+    /// <summary>Layers of mist that get thicker towards the bottom of the screen: there is no visible ground.</summary>
+    private static void DrawAbyss(Renderer renderer, SceneryPalette palette, float time)
+    {
+        for (var layer = 0; layer < 5; layer++)
+        {
+            var y = 560f + layer * 42f;
+            var color = palette.Mist * (0.16f + layer * 0.06f);
+            for (var i = 0; i < 6; i++)
+            {
+                var x = Wrap(i * 270f + layer * 97f + time * (9f + layer * 7f) * (layer % 2 == 0 ? 1f : -1f), 1620f) - 170f;
+                renderer.FillEllipse(new Vector2(x, y), 210f, 46f, color);
+            }
+
+            renderer.FillRect(-200f, y + 24f, renderer.Width + 400f, 400f, color * 0.6f);
+        }
+    }
+
+    /// <summary>A soft band between two distant layers, which separates them and adds depth.</summary>
+    private static void DrawMistBand(Renderer renderer, SceneryPalette palette, float y, float opacity)
+    {
+        for (var i = 0; i < 4; i++)
+        {
+            renderer.FillRect(-40f, y - 60f + i * 28f, renderer.Width + 80f, 500f, palette.Mist * (opacity * 0.3f));
         }
     }
 
