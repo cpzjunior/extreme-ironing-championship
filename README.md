@@ -1,2 +1,109 @@
-# extreme-ironing-championship
-A sports and adventure game where players compete in extreme ironing challenges across dangerous environments, combining physical activities with precision ironing and creative performances. Didactic MonoGame (C#/.NET) game with documented, testable code.
+| 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
+|---|---|---|
+
+# Extreme Ironing Championship: Flat Out Peril
+
+A sports and adventure game built with MonoGame (C#/.NET). Run, jump and climb to an absurd
+place with a board on your back, set it up, and iron a garment while waves, tremors and gusts
+do their best to ruin it. Five judges score the result, and seven rivals want your title.
+
+This is a **didactic game**, built with the skill
+[create-didactic-monogame](https://github.com/cpzjunior/skills/tree/main/game-development/create-didactic-monogame):
+the code is fully documented, and the [documentation](#learn-from-the-code) explains how and why
+it is built this way.
+
+## Features
+
+- **Three phases per event:** an athletic course, a balancing act to set up the board, and the
+  ironing itself.
+- **Choose your risk:** every course has three stations (Safe, Risky, Insane). The farther one
+  is worth more, but it shakes more and costs time.
+- **Tricks and poses:** three maneuvers in the air and three poses at the board. Variety pays:
+  each repetition is worth half.
+- **Ironing with consequences:** the cloth heats up and burns, blue crosses need steam, and an
+  iron that is not lifted before a jolt slips.
+- **World championship:** Forest, Water, Rocky, Urban and a Freestyle final where you choose the
+  place, the garment and the risk. Reach the place needed to go on; the sum of the points
+  decides the title.
+- **Quick event:** any place, garment, course length and special rule (gale, rock storm, tired
+  arms, turbo iron, low gravity, chaos), with a record for each place.
+- **Options:** 5 languages (English, Português, Español, Italiano, Deutsch); master, music and
+  effects volumes; keyboard, keyboard + mouse or gamepad; fullscreen; 4 color themes; a switch
+  for screen shake; and a progress reset.
+- **No art or sound files:** everything is drawn with shapes and synthesized in code.
+
+## Requirements
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- Windows, Linux or macOS (MonoGame DesktopGL)
+
+## Run
+
+```bash
+dotnet run --project src/ExtremeIroningChampionship
+dotnet test
+```
+
+The first build restores the MonoGame content tools (`.config/dotnet-tools.json`) and builds
+the fonts.
+
+## How to play
+
+| | Keyboard | Keyboard + mouse | Gamepad |
+|---|---|---|---|
+| Move and climb | Arrows or WASD | Arrows or WASD | Left stick or D-pad |
+| Jump (hold to go higher) | Space | Space | A |
+| Trick in the air (+ up or down for others) | X or K | X or K | X |
+| Set up the station | E or J | E or J | B |
+| Keep the board level | Left and right | Left and right | Left stick |
+| Move the iron | Arrows or WASD | Mouse | Left stick |
+| Press the iron | Hold E or J | Hold left button | Hold RT or B |
+| Steam | Hold Space | Hold right button | Hold LT or A |
+| Pose (+ up or down for others) | X or K | Middle button or X | X |
+| Hand over the garment | Enter | Enter | Y |
+| Pause | Esc | Esc | Start |
+
+Fullscreen is F11 or Alt+Enter. **F2** saves a screenshot and **F3** starts and stops a video
+(it needs ffmpeg, see [how to](docs/03-how-to/README.md#screenshots-and-videos)).
+
+Tips:
+
+- Hold up near a trunk, ladder, wall or rope to grab it. Arms get tired: watch the green bar.
+- Start a trick early in the jump. Landing in the middle of it is a stumble.
+- Keep the iron moving. When the red banner appears, lift it.
+- You decide when it is good enough: hand over the garment before time eats the points.
+
+In Debug builds, **F8** turns on the autopilot, **F9** wins and **F10** loses the event.
+
+## Learn from the code
+
+| Chapter | What you will learn |
+|---|---|
+| [1. Architecture](docs/01-architecture/README.md) | Layers, the "Core doesn't know MonoGame" rule, events, rules as data |
+| [2. Game loop and physics](docs/02-physics/README.md) | Fixed step, forgiving jumps, swept landing, functions of time, an inverted pendulum, heat on a grid |
+| [3. How-to recipes](docs/03-how-to/README.md) | Add a place, a garment, a rule, a trick, a rival, a language; capture and release |
+| [4. Championship design](docs/04-championship/README.md) | Scoring, risk and reward, rivals without simulation, balance by simulation |
+| [5. Audio](docs/05-audio/README.md) | How sounds and music are synthesized without files |
+
+Rules enforced by the build: warnings are errors, no implicit usings, nullable reference types
+and **mandatory XML documentation** for every public member.
+
+## Release
+
+`scripts/publish.ps1` runs the tests and builds a self-contained zip per system in
+`artifacts/release/<version>/` ([details](docs/03-how-to/README.md#publish-a-release)).
+
+## Contributing and license
+
+Contributions are welcome: see [CONTRIBUTING](CONTRIBUTING.md). The code is under the
+[MIT License](LICENSE).
+
+## Credits
+
+Original concept: [Extreme Ironing Championship: Flat Out Peril](https://github.com/cpzjunior/project-ideas/tree/main/game-concepts/beginner/extreme-ironing-championship-flat-out-peril),
+from the [project-ideas](https://github.com/cpzjunior/project-ideas) repository. It is inspired
+by the real sport of extreme ironing.
+
+Fonts: [Archivo Black](https://github.com/Omnibus-Type/ArchivoBlack) and Anonymous Pro (Mark
+Simonson), both under the SIL Open Font License (see `src/ExtremeIroningChampionship/Content/Fonts`).
+Music and sound effects: original, generated by the game's code. All rivals are fictional.

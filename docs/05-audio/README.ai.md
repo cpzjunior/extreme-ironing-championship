@@ -1,0 +1,5 @@
+# EI-05 Audio
+
+All audio is synthesized at startup; there are no audio files. `Audio/ToneGenerator.cs` produces 16-bit mono PCM at 44.1 kHz from a frequency sweep, a waveform (triangle, square, sample-and-hold noise with a fixed seed), a duration and an amplitude, with a 4 ms attack and linear decay. `Audio/AudioService.cs` maps each `SoundCue` to one line of parameters: rising sweeps for good or upward events, falling sweeps for bad or downward ones, noise for steam (9000 to 6000 Hz) and impacts (jolt 220 to 50 Hz). Without an audio device the service stays silent.
+
+`Audio/Music/MenuTheme.cs` is an original 16-bar, 116 BPM loop in C major (C-Am-F-G, with a contrasting Dm-Em-F-G section without kick), pentatonic melody (C D E G A), nothing above G5 (MIDI 79). `SongRenderer` renders it at 22.05 kHz with a low-pass filter and normalized peak. `MusicTests` protects pitch limit, scale, loop length, note bounds and volume. Music plays on menus and in the pause screen, not during events. Default volumes: master 80, music 60, effects 80.

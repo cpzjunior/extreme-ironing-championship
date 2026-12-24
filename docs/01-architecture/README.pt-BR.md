@@ -1,0 +1,97 @@
+| 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
+|---|---|---|
+
+# 1. Arquitetura
+
+## A regra principal
+
+O `Core/` contém o jogo e não sabe que o MonoGame existe. Todo o resto pode depender do Core; o Core
+só depende do .NET.
+
+```
+Scenes  UI  Rendering  Input  Audio  Localization  Settings
+   \     \      |        |      |         |          /
+    `-----`-----+--------+------+---------+---------'
+                         v
+                       Core          regras, física, CPU, campeonato, eventos
+```
+
+É a mesma ideia de manter as regras de negócio fora do framework web. O benefício aparece logo: um
+teste joga uma prova inteira em poucos milissegundos, sem janela, e os testes de equilíbrio jogam
+centenas delas a cada execução.
+
+## Uma prova, do botão ao som
+
+1. `PerformanceScene.Update` pede um `AthleteCommand` a um `IAthleteController`.
+2. `Performance.Step(command, dt)` aplica as regras e move tudo.
+3. Quando algo acontece, ela publica um evento, como `TrickLanded`.
+4. A cena, inscrita em `Enter`, toca um som e mostra uma mensagem.
+
+```csharp
+On<TrickLanded>(trick => Announce(SoundCue.Trick,
+    $"{Text.Get($"trick.{trick.Kind}")} {Points(trick.Points)}", AboveAthlete(trick.Position), good: true));
+```
+
+`Performance` não sabe que sons existem. As inscrições são descartadas em `Exit`; sem isso, uma cena
+encerrada continuaria reagindo.
+
+## Um comando para todos
+
+O teclado, o mouse, o gamepad e a CPU devolvem o mesmo registro pequeno:
+
+```csharp
+public readonly record struct AthleteCommand(
+    Vector2 Move, bool JumpPressed, bool JumpHeld, bool TrickPressed,
+    bool ActionPressed, bool ActionHeld, bool FinishPressed);
+```
+
+Um comando é uma intenção, nunca um resultado. O mouse diz "para lá", não "o ferro está lá", e por
+isso obedece à mesma velocidade máxima das setas. O mesmo botão também significa coisas diferentes em
+cada fase (pulo no percurso, vapor na tábua), e só as regras decidem qual.
+
+## Diferenças são dados
+
+As modalidades diferem em vento, fôlego, pedras, plataformas móveis e mais. Tudo isso vive no
+registro `EventRules`:
+
+```csharp
+Scenery.Rocky => new EventRules
+{
+    Links = 18, GapFactor = 0.68f, ClimbChance = 0.42f, StaminaSeconds = 3.6f, RockPeriod = 4.2f, ...
+},
+```
+
+Regras especiais são transformações com `with`, e elas se combinam. O Caos são só quatro delas em
+sequência. A simulação nunca pergunta "é a Rocha?": ela só lê números. Uma variação nova é uma
+entrada nova, não um desvio novo em cinco lugares.
+
+## O acaso tem semente
+
+O percurso, a roupa e os solavancos vêm de uma semente. A mesma semente com os mesmos comandos dá
+sempre o mesmo resultado, o que torna os bugs repetíveis e os saves minúsculos: uma temporada é uma
+semente e até cinco notas. Os resultados dos rivais são recalculados quando preciso.
+
+`string.GetHashCode` e `System.HashCode` mudam a cada execução do programa, então
+`ChampionshipProgress` mistura as próprias sementes. A decoração tem uma armadilha parecida: um
+`Random` dentro de `Draw` daria uma imagem diferente a cada quadro, então `WorldArt.Hash` transforma
+um índice em um número estável.
+
+## Raiz de composição e cenas
+
+`IroningGame.LoadContent` cria cada serviço uma vez e os entrega em `GameServices`. Não há contêiner
+nem variáveis globais: com uma dúzia de objetos, ler as chamadas dos construtores é a documentação
+mais simples.
+
+`SceneManager` é uma máquina de estados com troca adiada. Uma cena pode pedir outra no meio do
+próprio `Update`; a mudança acontece no início do quadro seguinte.
+
+## Tela virtual
+
+Tudo é desenhado em 1280x720 em um render target e depois escalado com barras pretas. As cenas nunca
+veem o tamanho da janela. As capturas leem esse alvo, então têm sempre o mesmo tamanho.
+
+## Saves
+
+`JsonFileStore<T>` grava JSON legível na pasta de dados do aplicativo. A leitura sempre termina em
+`Sanitize`, porque um arquivo pode ter sido editado, danificado ou vir de outra versão. Um arquivo
+quebrado gera valores novos, nunca um travamento.

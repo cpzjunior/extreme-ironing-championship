@@ -1,0 +1,109 @@
+| 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
+|---|---|---|
+
+# Extreme Ironing Championship: Flat Out Peril
+
+Um jogo de esporte e aventura feito com MonoGame (C#/.NET). Corra, pule e escale até um lugar
+absurdo com uma tábua nas costas, monte-a e passe uma roupa enquanto ondas, tremores e rajadas
+fazem de tudo para estragar o serviço. Cinco juízes dão as notas, e sete rivais querem o seu título.
+
+Este é um **jogo didático**, feito com a skill
+[create-didactic-monogame](https://github.com/cpzjunior/skills/tree/main/game-development/create-didactic-monogame):
+o código é todo documentado, e a [documentação](#aprenda-com-o-código) explica como e por que ele
+foi feito assim.
+
+## Recursos
+
+- **Três fases por prova:** um percurso atlético, o equilíbrio para montar a tábua e a passadoria.
+- **Escolha o seu risco:** todo percurso tem três locais (Seguro, Arriscado e Insano). O mais
+  distante vale mais, mas balança mais e custa tempo.
+- **Manobras e poses:** três manobras no ar e três poses na tábua. Variar compensa: cada
+  repetição vale metade.
+- **Passadoria com consequências:** o tecido esquenta e queima, as cruzes azuis pedem vapor, e o
+  ferro que não é levantado antes de um solavanco escorrega.
+- **Campeonato mundial:** Floresta, Água, Rocha, Urbana e a final Freestyle, em que você escolhe
+  o lugar, a roupa e o risco. Alcance a colocação exigida para avançar; a soma dos pontos decide
+  o título.
+- **Prova rápida:** qualquer lugar, roupa, tamanho de percurso e regra especial (ventania, chuva
+  de pedras, braços cansados, ferro turbo, baixa gravidade, caos), com um recorde por lugar.
+- **Opções:** 5 idiomas (English, Português, Español, Italiano, Deutsch); volumes geral, da música
+  e dos efeitos; teclado, teclado + mouse ou gamepad; tela cheia; 4 temas de cores; chave para o
+  tremor da tela; e apagar o progresso.
+- **Sem arquivos de arte ou som:** tudo é desenhado com formas e sintetizado em código.
+
+## Requisitos
+
+- [SDK do .NET 10](https://dotnet.microsoft.com/download)
+- Windows, Linux ou macOS (MonoGame DesktopGL)
+
+## Executar
+
+```bash
+dotnet run --project src/ExtremeIroningChampionship
+dotnet test
+```
+
+O primeiro build restaura as ferramentas de conteúdo do MonoGame (`.config/dotnet-tools.json`) e
+compila as fontes.
+
+## Como jogar
+
+| | Teclado | Teclado + mouse | Gamepad |
+|---|---|---|---|
+| Mover e escalar | Setas ou WASD | Setas ou WASD | Analógico esquerdo ou direcional |
+| Pular (segure para subir mais) | Espaço | Espaço | A |
+| Manobra no ar (+ cima ou baixo para outras) | X ou K | X ou K | X |
+| Montar a estação | E ou J | E ou J | B |
+| Nivelar a tábua | Esquerda e direita | Esquerda e direita | Analógico esquerdo |
+| Mover o ferro | Setas ou WASD | Mouse | Analógico esquerdo |
+| Encostar o ferro | Segure E ou J | Segure o botão esquerdo | Segure RT ou B |
+| Vapor | Segure Espaço | Segure o botão direito | Segure LT ou A |
+| Pose (+ cima ou baixo para outras) | X ou K | Botão do meio ou X | X |
+| Entregar a roupa | Enter | Enter | Y |
+| Pausar | Esc | Esc | Start |
+
+Tela cheia é F11 ou Alt+Enter. **F2** salva uma captura de tela e **F3** inicia e encerra um vídeo
+(precisa do ffmpeg, veja [como fazer](docs/03-how-to/README.pt-BR.md#capturas-de-tela-e-vídeos)).
+
+Dicas:
+
+- Segure para cima perto de um tronco, escada, parede ou corda para se agarrar. Os braços cansam:
+  olhe a barra verde.
+- Comece a manobra no início do pulo. Pousar no meio dela é um tropeço.
+- Não pare o ferro. Quando a faixa vermelha aparecer, levante-o.
+- Você decide quando está bom: entregue a roupa antes que o tempo coma os pontos.
+
+Em builds Debug, **F8** liga o piloto automático, **F9** vence e **F10** perde a prova.
+
+## Aprenda com o código
+
+| Capítulo | O que você vai aprender |
+|---|---|
+| [1. Arquitetura](docs/01-architecture/README.pt-BR.md) | Camadas, a regra "o Core não conhece o MonoGame", eventos, regras como dados |
+| [2. Laço do jogo e física](docs/02-physics/README.pt-BR.md) | Passo fixo, pulos tolerantes, pouso por varredura, funções do tempo, um pêndulo invertido, calor em uma grade |
+| [3. Receitas](docs/03-how-to/README.pt-BR.md) | Adicionar lugar, roupa, regra, manobra, rival e idioma; captura e release |
+| [4. Projeto do campeonato](docs/04-championship/README.pt-BR.md) | Notas, risco e recompensa, rivais sem simulação, equilíbrio por simulação |
+| [5. Áudio](docs/05-audio/README.pt-BR.md) | Como sons e música são sintetizados sem arquivos |
+
+Regras impostas pelo build: avisos são erros, sem usings implícitos, tipos de referência
+anuláveis e **documentação XML obrigatória** para todo membro público.
+
+## Release
+
+`scripts/publish.ps1` roda os testes e gera um zip independente por sistema em
+`artifacts/release/<versão>/` ([detalhes](docs/03-how-to/README.pt-BR.md#publicar-uma-release)).
+
+## Contribuição e licença
+
+Contribuições são bem-vindas: veja [CONTRIBUTING](CONTRIBUTING.pt-BR.md). O código está sob a
+[Licença MIT](LICENSE).
+
+## Créditos
+
+Conceito original: [Extreme Ironing Championship: Flat Out Peril](https://github.com/cpzjunior/project-ideas/tree/main/game-concepts/beginner/extreme-ironing-championship-flat-out-peril),
+do repositório [project-ideas](https://github.com/cpzjunior/project-ideas). É inspirado no esporte
+real de passadoria extrema.
+
+Fontes: [Archivo Black](https://github.com/Omnibus-Type/ArchivoBlack) e Anonymous Pro (Mark
+Simonson), ambas sob a SIL Open Font License (veja `src/ExtremeIroningChampionship/Content/Fonts`).
+Música e efeitos sonoros: originais, gerados pelo código do jogo. Todos os rivais são fictícios.
