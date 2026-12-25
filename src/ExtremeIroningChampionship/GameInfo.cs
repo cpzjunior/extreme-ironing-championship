@@ -10,7 +10,7 @@ public static class GameInfo
     public const string Subtitle = "CHAMPIONSHIP: FLAT OUT PERIL";
 
     /// <summary>Version shown on the main menu.</summary>
-    public const string Version = "v1.0.0";
+    public const string Version = "v1.1.0";
 
     /// <summary>
     /// True in Debug builds (the default of <c>dotnet run</c>). Enables cheat keys such as

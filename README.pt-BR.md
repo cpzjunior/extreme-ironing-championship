@@ -126,7 +126,7 @@ anuláveis e **documentação XML obrigatória** para todo membro público.
 
 ## Release
 
-`scripts/publish.ps1` roda os testes e gera um zip independente por sistema em
+`scripts/publish.ps1` roda os testes e gera um pacote independente por sistema em
 `artifacts/release/<versão>/` ([detalhes](docs/03-how-to/README.pt-BR.md#publicar-uma-release)).
 
 ## Contribuição e licença

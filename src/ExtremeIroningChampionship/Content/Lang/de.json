@@ -34,6 +34,7 @@
   "capture.videoSaved": "Video gespeichert",
   "capture.ffmpegMissing": "ffmpeg nicht gefunden: zum Aufnehmen installieren",
   "capture.failed": "Aufnahme fehlgeschlagen",
+  "saves.temporary": "Spielstände liegen in einem temporären Ordner und können verloren gehen",
   "hud.altitude": "Höhe {0} m",
   "options.reset": "Fortschritt löschen",
   "options.reset.confirm": "Wirklich löschen? Nochmal drücken",

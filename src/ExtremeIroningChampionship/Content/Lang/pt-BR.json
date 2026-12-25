@@ -34,6 +34,7 @@
   "capture.videoSaved": "Vídeo salvo",
   "capture.ffmpegMissing": "ffmpeg não encontrado: instale para gravar",
   "capture.failed": "Falha na captura",
+  "saves.temporary": "Os saves estão em uma pasta temporária e podem se perder",
   "hud.altitude": "Altitude {0} m",
   "options.reset": "Apagar progresso",
   "options.reset.confirm": "Apagar mesmo? Aperte de novo",

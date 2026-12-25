@@ -117,4 +117,6 @@ balanço e clima para quem enjoa com movimento.
 
 `JsonFileStore<T>` grava JSON legível na pasta de dados do aplicativo. A leitura sempre termina em
 `Sanitize`, porque um arquivo pode ter sido editado, danificado ou vir de outra versão. Um arquivo
-quebrado gera valores novos, nunca um travamento.
+quebrado gera valores novos, nunca um travamento. Se a pasta de dados do aplicativo não existir ou não
+aceitar gravação, `SaveFolder` tenta a pasta do usuário e depois uma temporária, e nesse último caso o
+jogo mostra um aviso.

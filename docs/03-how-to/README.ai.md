@@ -13,6 +13,6 @@ Paths are relative to `src/ExtremeIroningChampionship/`. Menus list whole enums,
 * Balance: `TestTools.SimulateMany(rules, skill, count)`; after physics, rules or CPU changes, refresh `RivalCatalog.ExpectedScore` (tolerance 6 points in `BalanceTests`).
 * Capture: F2 writes a PNG to Pictures/Extreme Ironing Championship; F3 toggles an MP4 in Videos/Extreme Ironing Championship through an external ffmpeg on the PATH (`winget install Gyan.FFmpeg`, then reopen terminals and the IDE). Videos are silent. Killing the process can leave a broken MP4. Implementation: `Rendering/FrameCapture.cs`.
 * Debug builds: F8 autopilot (`CpuController` with skill 0.9), F9 winning score, F10 losing score, all through the normal `PerformanceOver` event.
-* Release: equal `<Version>` and `GameInfo.Version`, then `scripts/publish.ps1` with PowerShell 7; default runtimes win-x64 and linux-x64; output in `artifacts/release/<version>/` with SHA-256 hashes.
+* Release: equal `<Version>` and `GameInfo.Version`, then `scripts/publish.ps1` (PowerShell 7.4+, copied unchanged from the skill); every desktop runtime by default (Windows, Linux and macOS, x64 and ARM64); packages (Windows `.zip`, Linux and macOS `.tar.gz`) in `artifacts/release/<version>/` with SHA-256 hashes; tag `v<version>`. `-Web` and `-Android` need platform projects that do not exist yet.
 
 Images: `docs/media/images/video-forest.png` (cover of `docs/media/videos/video-20261224-203405.mp4`, a complete Forest event recorded with F3).

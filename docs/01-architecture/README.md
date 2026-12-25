@@ -116,4 +116,5 @@ weather for anybody who gets sick with motion.
 
 `JsonFileStore<T>` writes readable JSON to the application data folder. Loading always ends in
 `Sanitize`, because a file can be edited, damaged or come from another version. A broken file gives
-fresh values, never a crash.
+fresh values, never a crash. If the application data folder is missing or read-only, `SaveFolder` tries
+the home folder and then a temporary one, and in that last case the game shows a warning.

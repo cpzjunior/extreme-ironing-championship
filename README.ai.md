@@ -24,12 +24,12 @@ The game implements the concept "Extreme Ironing Championship: Flat Out Peril" f
 * Creativity counts six techniques (`TechniquesShown` in `Core/Scoring.cs`), drawn by `Rendering/TechniqueIcons.cs` on the display and the result screen.
 * Every course has one route and three stations; `CourseGenerator.FairRockPeriod` guarantees a climbing window between rocks.
 * Rival scores come from averages measured with CPU events (`RivalCatalog.ExpectedScore`), kept in sync by `BalanceTests`.
-* Saves (`JsonFileStore<T>`, sanitized on load) in the application data folder `ExtremeIroningChampionship`: settings.json, championship.json (seed plus player scores only), records.json.
+* Saves (`JsonFileStore<T>`, sanitized on load) in the folder chosen by `SaveFolder.Find` (application data, else home, else temporary with an on-screen warning): settings.json, championship.json (seed plus player scores only), records.json.
 * Code, comments and XML documentation are in English. Human documentation exists in en and pt-BR (`README.pt-BR.md`).
 * Game texts live in `src/ExtremeIroningChampionship/Content/Lang/{en,pt-BR,es,it,de}.json`; tests enforce equal keys, equal placeholders, enum-derived keys and Latin-1 characters.
 * Debug builds: F8 toggles a CPU autopilot, F9 forces a win, F10 forces a loss.
 * F2 saves a PNG screenshot and F3 starts and stops a silent MP4 recording (needs ffmpeg on the PATH), in Debug and Release builds.
-* Releases: `scripts/publish.ps1` (PowerShell 7) checks that `<Version>` matches `GameInfo.Version`, runs the tests and writes self-contained zips to `artifacts/release/<version>/`.
+* Releases: `scripts/publish.ps1` (PowerShell 7.4+) checks that `<Version>` matches `GameInfo.Version`, runs the tests and writes one self-contained package per runtime (Windows, Linux and macOS, x64 and ARM64) to `artifacts/release/<version>/`.
 * License: MIT (`LICENSE`). Contribution rules for agents: `CONTRIBUTING.ai.md`; for humans: `CONTRIBUTING.md` and `CONTRIBUTING.pt-BR.md`.
 
 ## Media
