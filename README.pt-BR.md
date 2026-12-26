@@ -30,7 +30,7 @@ foi feito assim.
 - **Prova rápida:** qualquer lugar, roupa, tamanho de percurso e regra especial (ventania, chuva
   de pedras, braços cansados, ferro turbo, baixa gravidade, caos), com um recorde por lugar.
 - **Opções:** 5 idiomas (English, Português, Español, Italiano, Deutsch); volumes geral, da música
-  e dos efeitos; teclado, teclado + mouse ou gamepad; tela cheia; 4 temas de cores; chave para
+  e dos efeitos; teclado, teclado + mouse, gamepad ou toque; tela cheia; 4 temas de cores; chave para
   tremor, balanço, clarões e clima; e apagar o progresso.
 - **Sem arquivos de arte ou som:** tudo é desenhado com formas e sintetizado em código.
 
@@ -68,8 +68,16 @@ Clique em uma imagem para abrir o vídeo. Os vídeos não têm som; foram gravad
 
 ## Requisitos
 
-- [SDK do .NET 10](https://dotnet.microsoft.com/download)
-- Windows, Linux ou macOS (MonoGame DesktopGL)
+O jogo de desktop só precisa do [.NET 10 SDK](https://dotnet.microsoft.com/download). As outras
+versões são opcionais:
+
+| Versão | Projeto | MonoGame | O que instalar além do .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/ExtremeIroningChampionship` | DesktopGL 3.8.6.1 | Nada |
+| Navegador | `src/ExtremeIroningChampionship.Web` | WebGL2 3.8.7-preview.1 (uma prévia) | Workload `wasm-tools` |
+| Android 9 ou mais novo | `src/ExtremeIroningChampionship.Android` | Android 3.8.6.1 | Workload `android`, Android SDK e um JDK |
+
+Os comandos estão em [Gerar as versões de navegador e Android](docs/03-how-to/README.pt-BR.md#gerar-as-versões-de-navegador-e-android).
 
 ## Executar
 
@@ -83,19 +91,22 @@ compila as fontes.
 
 ## Como jogar
 
-| | Teclado | Teclado + mouse | Gamepad |
-|---|---|---|---|
-| Mover e escalar | Setas ou WASD | Setas ou WASD | Analógico esquerdo ou direcional |
-| Pular (segure para subir mais) | Espaço | Espaço | A |
-| Manobra no ar (+ cima ou baixo para outras) | X ou K | X ou K | X |
-| Montar a estação | E ou J | E ou J | B |
-| Nivelar a tábua | Esquerda e direita | Esquerda e direita | Analógico esquerdo |
-| Mover o ferro | Setas ou WASD | Mouse | Analógico esquerdo |
-| Encostar o ferro | Segure E ou J | Segure o botão esquerdo | Segure RT ou B |
-| Vapor | Segure Espaço | Segure o botão direito | Segure LT ou A |
-| Pose (+ cima ou baixo para outras) | X ou K | Botão do meio ou X | X |
-| Entregar a roupa | Enter | Enter | Y |
-| Pausar | Esc | Esc | Start |
+| | Teclado | Teclado + mouse | Gamepad | Toque |
+|---|---|---|---|---|
+| Mover e escalar | Setas ou WASD | Setas ou WASD | Analógico esquerdo ou direcional | Polegar esquerdo, em qualquer ponto da metade esquerda |
+| Pular (segure para subir mais) | Espaço | Espaço | A | Botão grande à direita |
+| Manobra no ar (+ cima ou baixo para outras) | X ou K | X ou K | X | Botão menor ao lado |
+| Montar a estação | E ou J | E ou J | B | Botão que aparece na estação |
+| Nivelar a tábua | Esquerda e direita | Esquerda e direita | Analógico esquerdo | Segure a metade esquerda ou a direita |
+| Mover o ferro | Setas ou WASD | Mouse | Analógico esquerdo | Arraste sobre a roupa |
+| Encostar o ferro | Segure E ou J | Segure o botão esquerdo | Segure RT ou B | Mantenha o dedo na roupa |
+| Vapor | Segure Espaço | Segure o botão direito | Segure LT ou A | Segure o botão grande à esquerda |
+| Pose (+ cima ou baixo para outras) | X ou K | Botão do meio ou X | X | Um botão para cada pose |
+| Entregar a roupa | Enter | Enter | Y | Botão no alto, à esquerda |
+| Pausar | Esc | Esc | Start | Botão no canto superior direito |
+
+No toque, o ferro fica um pouco acima do dedo, para a mão não esconder a roupa, e os menus têm um
+direcional, um **OK** e um **X** (voltar) na tela. Os controles são escolhidos nas opções.
 
 Tela cheia é F11 ou Alt+Enter. **F2** salva uma captura de tela e **F3** inicia e encerra um vídeo
 (precisa do ffmpeg, veja [como fazer](docs/03-how-to/README.pt-BR.md#capturas-de-tela-e-vídeos)).

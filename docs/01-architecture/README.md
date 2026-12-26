@@ -37,7 +37,7 @@ finished scene would keep reacting.
 
 ## One command for everybody
 
-The keyboard, the mouse, the gamepad and the CPU return the same small record:
+The keyboard, the mouse, the gamepad, the fingers and the CPU return the same small record:
 
 ```csharp
 public readonly record struct AthleteCommand(
@@ -83,6 +83,31 @@ is the simplest documentation.
 
 `SceneManager` is a state machine with a deferred switch. A scene may ask for another one in the
 middle of its own `Update`; the change happens at the start of the next frame.
+
+## One game, several platforms
+
+`Platforms/IGamePlatform.cs` lists everything that changes between systems: where the saves go,
+whether the game can quit and which controls exist. Scenes ask it questions
+("can I quit?") and never check which system they run on.
+
+| Project | Platform class | Saves | Left out |
+|---|---|---|---|
+| `src/ExtremeIroningChampionship` | `DesktopPlatform` | Files | — |
+| `src/ExtremeIroningChampionship.Web` | `WebPlatform` | The browser's `localStorage` | Captures, "Quit" |
+| `src/ExtremeIroningChampionship.Android` | `AndroidPlatform` | Files of the app | Captures, window options |
+
+The web and Android projects include the source files of the desktop project, instead of
+referencing a library, because each one compiles against a different MonoGame package.
+
+Touch is one more controller. `TouchAthlete` receives fingers and returns the same `AthleteCommand` as
+the keyboard, so it can be tested without a phone: one test plays whole events with fingers only.
+`TouchLayout` says where each button is, for both the drawing and the input. Three decisions matter:
+
+- **Each phase has its own buttons**, because a screen has room for few of them.
+- **A finger keeps the control it landed on**, and does not count in the next phase. Otherwise, the finger
+  that balanced the board would burn the garment.
+- **The stick has eight directions**, like the arrow keys. The jumps are measured for full speed, and a half
+  pushed stick would fall short.
 
 ## Virtual screen
 

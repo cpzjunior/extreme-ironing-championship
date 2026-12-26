@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using ExtremeIroningChampionship.Audio;
 using ExtremeIroningChampionship.Core;
@@ -188,11 +189,13 @@ public sealed class PerformanceScene : Scene
             return;
         }
 
-        if (Input.Pause && _performance.Phase != PerformancePhase.Over)
+        if (Input.Pause || Input.Touches.Any(touch => touch.Started && TouchLayout.IsOnPause(touch.Position)))
         {
-            _paused = true;
-            _pauseMenu.Select(0);
-            return;
+            Pause();
+            if (_paused)
+            {
+                return;
+            }
         }
 
         if (GameInfo.IsDebugBuild)
@@ -283,7 +286,8 @@ public sealed class PerformanceScene : Scene
 
         DrawDarkness(renderer);
 
-        _hud.Draw(renderer, _performance, _camera, _setup.Caption);
+        var fingers = Input.UsingTouch ? (_player as TouchAthleteController)?.Fingers : null;
+        _hud.Draw(renderer, _performance, _camera, _setup.Caption, fingers, _paused);
 
         if (_performance.Phase == PerformancePhase.Over)
         {
@@ -549,6 +553,18 @@ public sealed class PerformanceScene : Scene
             var sole = new Vector2(26f + MathF.Sin(_time * 5f) * 10f, station.IsPressed ? -30f : -40f);
             AthleteArt.DrawSmallIron(renderer, feet + sole, 0.8f);
         }
+    }
+
+    /// <summary>Opens the pause menu, unless the event is over or already paused.</summary>
+    public void Pause()
+    {
+        if (_paused || _performance.Phase == PerformancePhase.Over)
+        {
+            return;
+        }
+
+        _paused = true;
+        _pauseMenu.Select(0);
     }
 
     /// <summary>Closes the pause menu.</summary>

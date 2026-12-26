@@ -37,7 +37,7 @@ encerrada continuaria reagindo.
 
 ## Um comando para todos
 
-O teclado, o mouse, o gamepad e a CPU devolvem o mesmo registro pequeno:
+O teclado, o mouse, o gamepad, os dedos e a CPU devolvem o mesmo registro pequeno:
 
 ```csharp
 public readonly record struct AthleteCommand(
@@ -84,6 +84,31 @@ mais simples.
 
 `SceneManager` é uma máquina de estados com troca adiada. Uma cena pode pedir outra no meio do
 próprio `Update`; a mudança acontece no início do quadro seguinte.
+
+## Um jogo, várias plataformas
+
+`Platforms/IGamePlatform.cs` lista tudo o que muda entre os sistemas: onde ficam os saves, se o
+jogo pode fechar e quais controles existem. As cenas fazem perguntas
+("posso sair?") e nunca verificam em que sistema estão.
+
+| Projeto | Classe de plataforma | Saves | Fica de fora |
+|---|---|---|---|
+| `src/ExtremeIroningChampionship` | `DesktopPlatform` | Arquivos | — |
+| `src/ExtremeIroningChampionship.Web` | `WebPlatform` | `localStorage` do navegador | Capturas, "Sair" |
+| `src/ExtremeIroningChampionship.Android` | `AndroidPlatform` | Arquivos do aplicativo | Capturas, opções de janela |
+
+Os projetos web e Android incluem os arquivos do projeto de desktop, em vez de referenciar uma
+biblioteca, porque cada um compila com um pacote diferente do MonoGame.
+
+O toque é mais um controle. `TouchAthlete` recebe dedos e devolve o mesmo `AthleteCommand` do teclado, e
+por isso pode ser testado sem um celular: um dos testes joga provas inteiras só com dedos.
+`TouchLayout` diz onde fica cada botão, tanto para o desenho quanto para a entrada. Três decisões importam:
+
+- **Cada fase tem os seus botões**, porque cabem poucos em uma tela.
+- **Um dedo fica com o controle em que encostou** e não vale na fase seguinte. Sem isso, o dedo que
+  equilibrou a tábua queimaria a roupa.
+- **O direcional tem oito direções**, como as setas. Os pulos são medidos para a velocidade máxima, e um
+  direcional empurrado pela metade ficaria no meio do caminho.
 
 ## Tela virtual
 

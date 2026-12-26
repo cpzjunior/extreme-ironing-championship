@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using ExtremeIroningChampionship.Core;
+using ExtremeIroningChampionship.Input;
 using ExtremeIroningChampionship.Localization;
 using ExtremeIroningChampionship.Rendering;
 
@@ -75,7 +76,9 @@ public sealed class PerformanceHud
     /// <param name="performance">The event.</param>
     /// <param name="camera">Camera, to place things next to the athlete.</param>
     /// <param name="caption">Name of the event.</param>
-    public void Draw(Renderer renderer, Performance performance, WorldCamera camera, string caption)
+    /// <param name="fingers">State of the fingers, or null when the player uses another device.</param>
+    /// <param name="paused">True behind the pause menu, whose buttons take the place of these.</param>
+    public void Draw(Renderer renderer, Performance performance, WorldCamera camera, string caption, TouchAthlete? fingers, bool paused)
     {
         DrawTopBar(renderer, performance, caption);
 
@@ -85,7 +88,7 @@ public sealed class PerformanceHud
                 DrawCountdown(renderer, performance);
                 break;
             case PerformancePhase.Approach:
-                DrawApproach(renderer, performance, camera);
+                DrawApproach(renderer, performance, camera, fingers is not null);
                 break;
             case PerformancePhase.Setup:
                 ScreenDrawing.DrawShadowedText(renderer, renderer.UiFont, Text.Get("hud.setup"), new Vector2(640f, 104f), renderer.Theme.Text, 0.85f);
@@ -94,6 +97,11 @@ public sealed class PerformanceHud
             case PerformancePhase.Ironing:
                 DrawIroning(renderer, performance);
                 break;
+        }
+
+        if (fingers is not null && !paused)
+        {
+            TouchArt.DrawControls(renderer, Text, performance, fingers);
         }
 
         foreach (var message in _messages)
@@ -106,8 +114,13 @@ public sealed class PerformanceHud
 
         if (performance.Phase is PerformancePhase.Countdown or PerformancePhase.Approach || performance.Phase == PerformancePhase.Ironing)
         {
-            DrawControls(renderer, performance.Phase);
-            DrawNextTechnique(renderer, performance);
+            // With a finger, the buttons themselves show what there is to do.
+            if (fingers is null)
+            {
+                DrawControls(renderer, performance.Phase);
+            }
+
+            DrawNextTechnique(renderer, performance, fingers is not null);
         }
     }
 
@@ -128,7 +141,14 @@ public sealed class PerformanceHud
         var style = Text.Format(
             "hud.style",
             ChampionshipScene.FormatScore(judge.Style, Text.Culture));
-        const float iconsLeft = 1262f - TechniqueIcons.RowWidth;
+
+        // The pause button of a finger takes the corner.
+        var iconsLeft = (_services.Input.UsingTouch ? 1208f : 1262f) - TechniqueIcons.RowWidth;
+        if (_services.Input.UsingTouch)
+        {
+            TouchArt.DrawPause(renderer);
+        }
+
         TechniqueIcons.DrawRow(renderer, judge.Techniques, new Vector2(iconsLeft + TechniqueIcons.RowWidth / 2f, 25f), glow: _glow);
         var scale = ScreenDrawing.FitScale(renderer, renderer.UiFont, style, 200f, 0.66f);
         renderer.DrawText(renderer.UiFont, style, new Vector2(iconsLeft - 18f, 14f), theme.Text, TextAlign.Right, scale);
@@ -145,7 +165,7 @@ public sealed class PerformanceHud
     }
 
     /// <summary>Course progress, stamina, wind and the prompt of a station.</summary>
-    private void DrawApproach(Renderer renderer, Performance performance, WorldCamera camera)
+    private void DrawApproach(Renderer renderer, Performance performance, WorldCamera camera, bool touch)
     {
         var theme = renderer.Theme;
         DrawProgress(renderer, performance);
@@ -167,7 +187,8 @@ public sealed class PerformanceHud
         if (performance.StationHere is { } risk)
         {
             var points = ChampionshipScene.FormatScore(Scoring.Difficulty(performance.Rules, risk), Text.Culture);
-            var prompt = Text.Format("hud.station", ActionName(), Text.Get($"station.{risk}"), points);
+            var station = Text.Get($"station.{risk}");
+            var prompt = touch ? Text.Format("hud.station.touch", station, points) : Text.Format("hud.station", ActionName(), station, points);
             var scale = ScreenDrawing.FitScale(renderer, renderer.UiFont, prompt, 1180f, 0.82f);
             var width = renderer.MeasureWidth(renderer.UiFont, prompt, scale) + 40f;
             renderer.FillRect(640f - width / 2f, 118f, width, 46f, theme.Panel * 0.9f);
@@ -271,7 +292,10 @@ public sealed class PerformanceHud
     /// <summary>Controls of the current phase at the bottom.</summary>
     private void DrawControls(Renderer renderer, PerformancePhase phase)
     {
-        var scheme = _services.Settings.Control.ToString().ToLowerInvariant();
+
+        // Without a finger on the screen, the touch controls listen to the keyboard.
+        var control = _services.Settings.Control == Settings.ControlScheme.Touch ? Settings.ControlScheme.Keyboard : _services.Settings.Control;
+        var scheme = control.ToString().ToLowerInvariant();
         var help = Text.Get(phase == PerformancePhase.Ironing ? $"control.iron.{scheme}" : $"control.course.{scheme}");
         renderer.FillRect(0f, 684f, renderer.Width, 36f, renderer.Theme.Panel * 0.8f);
         var scale = ScreenDrawing.FitScale(renderer, renderer.UiFont, help, 1240f, 0.62f);
@@ -282,7 +306,7 @@ public sealed class PerformanceHud
     /// How to do the first technique that is still missing in this phase. It disappears when
     /// there is nothing left to teach.
     /// </summary>
-    private void DrawNextTechnique(Renderer renderer, Performance performance)
+    private void DrawNextTechnique(Renderer renderer, Performance performance, bool touch)
     {
         var shown = performance.Judge.Techniques;
         string? hint = null;
@@ -292,7 +316,7 @@ public sealed class PerformanceHud
             {
                 if (!shown.Has(pose))
                 {
-                    hint = TechniqueHint("hud.nextPose", (int)pose, $"pose.{pose}", isIroning: true);
+                    hint = TechniqueHint("hud.nextPose", (int)pose, $"pose.{pose}", isIroning: true, touch);
                     break;
                 }
             }
@@ -303,7 +327,7 @@ public sealed class PerformanceHud
             {
                 if (!shown.Has(trick))
                 {
-                    hint = TechniqueHint("hud.nextTrick", (int)trick, $"trick.{trick}", isIroning: false);
+                    hint = TechniqueHint("hud.nextTrick", (int)trick, $"trick.{trick}", isIroning: false, touch);
                     break;
                 }
             }
@@ -314,27 +338,37 @@ public sealed class PerformanceHud
             return;
         }
 
-        var scale = ScreenDrawing.FitScale(renderer, renderer.UiFont, hint, 1000f, 0.6f);
+        // With a finger: at the edge of the screen, between the buttons or below the cloth.
+        var center = !touch ? new Vector2(640f, 650f) : new Vector2(performance.Phase == PerformancePhase.Ironing ? 900f : 565f, 688f);
+        var scale = ScreenDrawing.FitScale(renderer, renderer.UiFont, hint, touch ? 690f : 1000f, 0.6f);
         var width = renderer.MeasureWidth(renderer.UiFont, hint, scale) + 32f;
-        renderer.FillRect(640f - width / 2f, 650f, width, 30f, renderer.Theme.Panel * 0.8f);
-        renderer.DrawText(renderer.UiFont, hint, new Vector2(640f, 654f), renderer.Theme.Accent, TextAlign.Center, scale);
+        renderer.FillRect(center.X - width / 2f, center.Y, width, 30f, renderer.Theme.Panel * 0.8f);
+        renderer.DrawText(renderer.UiFont, hint, center + new Vector2(0f, 4f), renderer.Theme.Accent, TextAlign.Center, scale);
     }
 
     /// <summary>
     /// Command, name and value of a technique. Tricks and poses share the same three commands,
     /// in the same order: no direction, up and down.
     /// </summary>
-    private string TechniqueHint(string key, int direction, string nameKey, bool isIroning)
+    private string TechniqueHint(string key, int direction, string nameKey, bool isIroning, bool touch)
     {
+        var points = ChampionshipScene.FormatScore(StyleJudge.TechniquePoints, Text.Culture);
+        if (touch && isIroning)
+        {
+            // Every pose has its button.
+            return Text.Format("hud.nextPose.touch", Text.Get(nameKey), points);
+        }
+
+        var button = touch ? Text.Get("touch.trick") : "X";
+
         // With the mouse on the iron, the direction comes from the keys W and S.
         var usesLetters = isIroning && _services.Settings.Control == Settings.ControlScheme.Mouse;
         var command = direction switch
         {
-            1 => usesLetters ? "W + X" : Text.Format("command.up", "X"),
-            2 => usesLetters ? "S + X" : Text.Format("command.down", "X"),
-            _ => "X",
+            1 => usesLetters ? "W + X" : Text.Format("command.up", button),
+            2 => usesLetters ? "S + X" : Text.Format("command.down", button),
+            _ => button,
         };
-        var points = ChampionshipScene.FormatScore(StyleJudge.TechniquePoints, Text.Culture);
         return Text.Format(key, command, Text.Get(nameKey), points);
     }
 

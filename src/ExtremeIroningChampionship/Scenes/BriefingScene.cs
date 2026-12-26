@@ -35,7 +35,7 @@ public sealed class BriefingScene : Scene
         _speaker = RivalCatalog.All.LastOrDefault(rival => rival.Favorite == discipline) ?? RivalCatalog.All[^1];
 
         var isFreestyle = discipline == Discipline.Freestyle;
-        _menu = new Menu { Top = isFreestyle ? 408f : 476f, RowHeight = 50f, Width = 860f, TextScale = 0.85f, OnBack = GoBack }
+        _menu = new Menu { Top = isFreestyle ? 408f : 476f, RowHeight = 50f, Width = 860f, TextScale = 0.85f, ButtonsAtBottom = true, OnBack = GoBack }
             .Add(new ButtonItem(() => Text.Get("briefing.start"), Start));
 
         if (isFreestyle)
@@ -95,6 +95,13 @@ public sealed class BriefingScene : Scene
         renderer.DrawWrapped(renderer.UiFont, quote, 640f, y, 980f, theme.Rival, 0.66f);
 
         _menu.Draw(renderer);
+        if (Input.UsingTouch)
+        {
+            // Two lines, between the buttons.
+            renderer.DrawWrapped(renderer.UiFont, ControlsHelp(), 640f, 660f, 850f, theme.TextDim, 0.6f);
+            return;
+        }
+
         ScreenDrawing.DrawFooter(renderer, ControlsHelp());
     }
 

@@ -4,6 +4,7 @@ using ExtremeIroningChampionship.Core;
 using ExtremeIroningChampionship.Core.Championship;
 using ExtremeIroningChampionship.Input;
 using ExtremeIroningChampionship.Localization;
+using ExtremeIroningChampionship.Platforms;
 using ExtremeIroningChampionship.Rendering;
 using ExtremeIroningChampionship.Settings;
 
@@ -23,6 +24,7 @@ public sealed class GameServices
 
     /// <summary>Wires the services together.</summary>
     /// <param name="game">The MonoGame game (window, fullscreen, exit).</param>
+    /// <param name="platform">What this system can do.</param>
     /// <param name="settings">Loaded settings.</param>
     /// <param name="settingsStore">Persists the settings.</param>
     /// <param name="championship">Loaded championship progress.</param>
@@ -38,6 +40,7 @@ public sealed class GameServices
     /// <param name="scenes">Scene state machine.</param>
     public GameServices(
         IroningGame game,
+        IGamePlatform platform,
         GameSettings settings,
         JsonFileStore<GameSettings> settingsStore,
         ChampionshipProgress championship,
@@ -53,6 +56,7 @@ public sealed class GameServices
         SceneManager scenes)
     {
         _game = game;
+        Platform = platform;
         _settingsStore = settingsStore;
         _championshipStore = championshipStore;
         _recordsStore = recordsStore;
@@ -67,7 +71,15 @@ public sealed class GameServices
         Input = input;
         Scenes = scenes;
         Backdrop = new Backdrop(renderer.Width, renderer.Height);
+
+        if (platform.DefaultControl == ControlScheme.Touch)
+        {
+            input.ExpectTouch();
+        }
     }
+
+    /// <summary>What this system can do.</summary>
+    public IGamePlatform Platform { get; }
 
     /// <summary>Player preferences.</summary>
     public GameSettings Settings { get; }
@@ -98,6 +110,13 @@ public sealed class GameServices
 
     /// <summary>Scene state machine.</summary>
     public SceneManager Scenes { get; }
+
+    /// <summary>
+    /// A hint about which key to press, or its touch version ("tap...") while the player is
+    /// using a finger.
+    /// </summary>
+    /// <param name="key">Translation key; the touch version is <c>key.touch</c>.</param>
+    public string Hint(string key) => Localizer.Get(Input.UsingTouch ? key + ".touch" : key);
 
     /// <summary>Animated background shared by the menus, so it doesn't restart between screens.</summary>
     public Backdrop Backdrop { get; }
@@ -187,5 +206,5 @@ public sealed class GameServices
     public void SetMouseVisible(bool visible) => _game.IsMouseVisible = visible;
 
     /// <summary>Closes the game.</summary>
-    public void Quit() => _game.Exit();
+    public void Quit() => Platform.Quit(_game);
 }

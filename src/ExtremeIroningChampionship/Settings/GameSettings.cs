@@ -15,6 +15,9 @@ public enum ControlScheme
 
     /// <summary>Gamepad.</summary>
     Gamepad,
+
+    /// <summary>Stick and buttons on the screen; the iron follows a finger.</summary>
+    Touch,
 }
 
 /// <summary>Colors of the menus and texts. The actual colors live in <c>Rendering/Themes.cs</c>.</summary>

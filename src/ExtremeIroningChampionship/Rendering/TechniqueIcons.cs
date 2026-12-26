@@ -49,6 +49,15 @@ public static class TechniqueIcons
         }
     }
 
+    /// <summary>Draws one icon as large as a button.</summary>
+    /// <param name="renderer">Where to draw.</param>
+    /// <param name="index">Position in the row (see <c>IndexOf</c>).</param>
+    /// <param name="bright">True for a filled disc, false for a ring.</param>
+    /// <param name="center">Center.</param>
+    /// <param name="radius">Radius.</param>
+    public static void Draw(Renderer renderer, int index, bool bright, Vector2 center, float radius) =>
+        DrawIcon(renderer, index, bright, center, radius / Radius, glow: 0f);
+
     /// <summary>One icon: background, then the figure.</summary>
     private static void DrawIcon(Renderer renderer, int index, bool done, Vector2 center, float scale, float glow)
     {

@@ -65,7 +65,7 @@ public sealed class ChampionshipScene : Scene
         DrawEvents(renderer, progress);
         DrawStandings(renderer, progress, standings);
         _menu.Draw(renderer);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 
     /// <summary>What the player should know right now.</summary>
@@ -85,13 +85,17 @@ public sealed class ChampionshipScene : Scene
     private void DrawEvents(Renderer renderer, ChampionshipProgress progress)
     {
         var theme = renderer.Theme;
-        ScreenDrawing.DrawPanel(renderer, new Rectangle(40, 156, 570, 380));
+
+        // With a finger, the tables leave the corners to the buttons of the menu.
+        var touch = Input.UsingTouch;
+        var rowHeight = touch ? 56f : 62f;
+        ScreenDrawing.DrawPanel(renderer, touch ? new Rectangle(40, 156, 530, 344) : new Rectangle(40, 156, 570, 380));
         renderer.DrawText(renderer.UiFont, Text.Get("championship.events"), new Vector2(64f, 170f), theme.Accent, TextAlign.Left, 0.72f);
 
         for (var i = 0; i < ChampionshipProgress.Disciplines.Count; i++)
         {
             var discipline = ChampionshipProgress.Disciplines[i];
-            var y = 214f + i * 62f;
+            var y = 214f + i * rowHeight;
             var isDone = i < progress.Events.Count;
             var isNext = i == progress.Events.Count;
             var color = isDone ? theme.Good : isNext ? theme.Accent : theme.TextDim;
@@ -114,7 +118,8 @@ public sealed class ChampionshipScene : Scene
                 status = Text.Format("championship.needed", ChampionshipProgress.PlaceNeeded(discipline));
             }
 
-            renderer.DrawText(renderer.UiFont, status, new Vector2(84f, y + 26f), theme.TextDim, TextAlign.Left, 0.56f);
+            var scale = touch ? ScreenDrawing.FitScale(renderer, renderer.UiFont, status, 470f, 0.56f) : 0.56f;
+            renderer.DrawText(renderer.UiFont, status, new Vector2(84f, y + 26f), theme.TextDim, TextAlign.Left, scale);
         }
     }
 
@@ -122,9 +127,10 @@ public sealed class ChampionshipScene : Scene
     private void DrawStandings(Renderer renderer, ChampionshipProgress progress, System.Collections.Generic.IReadOnlyList<Standing> standings)
     {
         var theme = renderer.Theme;
-        ScreenDrawing.DrawPanel(renderer, new Rectangle(640, 156, 600, 380));
-        renderer.DrawText(renderer.UiFont, Text.Get("championship.standings"), new Vector2(664f, 170f), theme.Accent, TextAlign.Left, 0.72f);
-        renderer.DrawText(renderer.UiFont, Text.Get("championship.points"), new Vector2(1216f, 170f), theme.TextDim, TextAlign.Right, 0.6f);
+        var panel = Input.UsingTouch ? new Rectangle(590, 156, 516, 380) : new Rectangle(640, 156, 600, 380);
+        ScreenDrawing.DrawPanel(renderer, panel);
+        renderer.DrawText(renderer.UiFont, Text.Get("championship.standings"), new Vector2(panel.Left + 24f, 170f), theme.Accent, TextAlign.Left, 0.72f);
+        renderer.DrawText(renderer.UiFont, Text.Get("championship.points"), new Vector2(panel.Right - 24f, 170f), theme.TextDim, TextAlign.Right, 0.6f);
 
         for (var i = 0; i < standings.Count; i++)
         {
@@ -133,15 +139,15 @@ public sealed class ChampionshipScene : Scene
             var isPlayer = standing.Rival is null;
             if (isPlayer)
             {
-                renderer.FillRect(652f, y - 2f, 576f, 34f, theme.Accent * 0.2f);
+                renderer.FillRect(panel.Left + 12f, y - 2f, panel.Width - 24f, 34f, theme.Accent * 0.2f);
             }
 
             // Before the first event everybody has zero points: a place would mean nothing.
             var place = progress.Events.Count == 0 ? "-" : (i + 1).ToString(CultureInfo.InvariantCulture);
             var color = isPlayer ? theme.Accent : theme.Text;
-            renderer.DrawText(renderer.UiFont, place, new Vector2(690f, y), color, TextAlign.Right, 0.7f);
-            renderer.DrawText(renderer.UiFont, standing.Rival?.Name ?? Text.Get("result.you"), new Vector2(712f, y), color, TextAlign.Left, 0.7f);
-            renderer.DrawText(renderer.UiFont, standing.Points.ToString(CultureInfo.InvariantCulture), new Vector2(1216f, y), color, TextAlign.Right, 0.7f);
+            renderer.DrawText(renderer.UiFont, place, new Vector2(panel.Left + 50f, y), color, TextAlign.Right, 0.7f);
+            renderer.DrawText(renderer.UiFont, standing.Rival?.Name ?? Text.Get("result.you"), new Vector2(panel.Left + 72f, y), color, TextAlign.Left, 0.7f);
+            renderer.DrawText(renderer.UiFont, standing.Points.ToString(CultureInfo.InvariantCulture), new Vector2(panel.Right - 24f, y), color, TextAlign.Right, 0.7f);
         }
     }
 

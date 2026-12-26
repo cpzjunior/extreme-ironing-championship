@@ -31,7 +31,7 @@ it is built this way.
 - **Quick event:** any place, garment, course length and special rule (gale, rock storm, tired
   arms, turbo iron, low gravity, chaos), with a record for each place.
 - **Options:** 5 languages (English, Português, Español, Italiano, Deutsch); master, music and
-  effects volumes; keyboard, keyboard + mouse or gamepad; fullscreen; 4 color themes; a switch
+  effects volumes; keyboard, keyboard + mouse, gamepad or touch; fullscreen; 4 color themes; a switch
   for shake, sway, flashes and weather; and a progress reset.
 - **No art or sound files:** everything is drawn with shapes and synthesized in code.
 
@@ -69,8 +69,16 @@ Click a picture to open the video. The videos have no sound; they were recorded 
 
 ## Requirements
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- Windows, Linux or macOS (MonoGame DesktopGL)
+The desktop game only needs the [.NET 10 SDK](https://dotnet.microsoft.com/download). The other
+versions are optional:
+
+| Version | Project | MonoGame | Install besides .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/ExtremeIroningChampionship` | DesktopGL 3.8.6.1 | Nothing |
+| Browser | `src/ExtremeIroningChampionship.Web` | WebGL2 3.8.7-preview.1 (a preview) | `wasm-tools` workload |
+| Android 9 or newer | `src/ExtremeIroningChampionship.Android` | Android 3.8.6.1 | `android` workload, Android SDK and a JDK |
+
+The commands are in [Build the browser and Android versions](docs/03-how-to/README.md#build-the-browser-and-android-versions).
 
 ## Run
 
@@ -84,19 +92,22 @@ the fonts.
 
 ## How to play
 
-| | Keyboard | Keyboard + mouse | Gamepad |
-|---|---|---|---|
-| Move and climb | Arrows or WASD | Arrows or WASD | Left stick or D-pad |
-| Jump (hold to go higher) | Space | Space | A |
-| Trick in the air (+ up or down for others) | X or K | X or K | X |
-| Set up the station | E or J | E or J | B |
-| Keep the board level | Left and right | Left and right | Left stick |
-| Move the iron | Arrows or WASD | Mouse | Left stick |
-| Press the iron | Hold E or J | Hold left button | Hold RT or B |
-| Steam | Hold Space | Hold right button | Hold LT or A |
-| Pose (+ up or down for others) | X or K | Middle button or X | X |
-| Hand over the garment | Enter | Enter | Y |
-| Pause | Esc | Esc | Start |
+| | Keyboard | Keyboard + mouse | Gamepad | Touch |
+|---|---|---|---|---|
+| Move and climb | Arrows or WASD | Arrows or WASD | Left stick or D-pad | Left thumb, anywhere on the left half |
+| Jump (hold to go higher) | Space | Space | A | Large button at the right |
+| Trick in the air (+ up or down for others) | X or K | X or K | X | Smaller button beside it |
+| Set up the station | E or J | E or J | B | Button that appears at a station |
+| Keep the board level | Left and right | Left and right | Left stick | Hold the left or the right half |
+| Move the iron | Arrows or WASD | Mouse | Left stick | Drag on the garment |
+| Press the iron | Hold E or J | Hold left button | Hold RT or B | Keep the finger on the garment |
+| Steam | Hold Space | Hold right button | Hold LT or A | Hold the large button at the left |
+| Pose (+ up or down for others) | X or K | Middle button or X | X | One button for each pose |
+| Hand over the garment | Enter | Enter | Y | Button at the top left |
+| Pause | Esc | Esc | Start | Button in the top right corner |
+
+With a finger, the iron stays a little above it, so the hand does not hide the cloth, and the menus have
+a directional pad, an **OK** and an **X** (back) on the screen. The controls are chosen in the options.
 
 Fullscreen is F11 or Alt+Enter. **F2** saves a screenshot and **F3** starts and stops a video
 (it needs ffmpeg, see [how to](docs/03-how-to/README.md#screenshots-and-videos)).

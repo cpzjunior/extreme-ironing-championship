@@ -87,7 +87,13 @@ public class LocalizationTests
         keys.AddRange(Enum.GetValues<ThemeId>().Select(t => $"theme.{t}"));
         keys.AddRange(Enum.GetValues<ControlScheme>()
             .Select(c => c.ToString().ToLowerInvariant())
-            .SelectMany(c => new[] { $"control.{c}", $"control.help.{c}", $"control.course.{c}", $"control.iron.{c}" }));
+            .SelectMany(c => new[] { $"control.{c}", $"control.help.{c}" }));
+
+        // With a finger, the buttons on the screen take the place of these lines.
+        keys.AddRange(Enum.GetValues<ControlScheme>()
+            .Where(c => c != ControlScheme.Touch)
+            .Select(c => c.ToString().ToLowerInvariant())
+            .SelectMany(c => new[] { $"control.course.{c}", $"control.iron.{c}" }));
 
         var table = Table(LanguageCatalog.English.Code);
         var missing = keys.Where(key => !table.ContainsKey(key)).ToArray();
@@ -160,8 +166,10 @@ public class JsonFileStoreTests : IDisposable
 
     private string FilePath(string name) => Path.Combine(_directory, name);
 
+    private FileSaves Storage() => new(new SaveFolder(_directory, IsTemporary: false));
+
     private JsonFileStore<GameSettings> SettingsStore() =>
-        new(FilePath("settings.json"), settings => settings.Sanitize(LanguageCatalog.Codes));
+        new(Storage(), "settings.json", settings => settings.Sanitize(LanguageCatalog.Codes));
 
     public void Dispose()
     {
@@ -243,7 +251,7 @@ public class JsonFileStoreTests : IDisposable
     [Fact]
     public void Championship_round_trip_keeps_the_season()
     {
-        var store = new JsonFileStore<ChampionshipProgress>(FilePath("championship.json"), progress => progress.Sanitize());
+        var store = new JsonFileStore<ChampionshipProgress>(Storage(), "championship.json", progress => progress.Sanitize());
         var season = new ChampionshipProgress { Titles = 2 };
         season.StartSeason(42);
         season.Submit(0f);
@@ -259,9 +267,41 @@ public class JsonFileStoreTests : IDisposable
     }
 
     [Fact]
+    public void Saves_of_version_1_1_still_load()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(FilePath("settings.json"), """
+            {
+              "Language": "pt-BR", "MasterVolume": 80, "MusicVolume": 60, "SfxVolume": 80,
+              "Control": "Mouse", "Fullscreen": true, "Theme": "Sunset", "VisualEffects": false,
+              "Quick": { "Scenery": "Rocky", "Garment": "SilkDress", "Length": "Long", "Modifier": "Gale" }
+            }
+            """);
+        File.WriteAllText(FilePath("championship.json"), """
+            {
+              "Seed": 42, "Events": [ { "Discipline": "Forest", "Score": 71.5, "Attempt": 1 } ],
+              "Attempt": 0, "Titles": 2, "TitleCounted": false, "IsStarted": true, "IsOver": false, "Next": "Water", "CourseSeed": 7
+            }
+            """);
+        File.WriteAllText(FilePath("records.json"), """{ "Best": { "Urban": 88.2 } }""");
+
+        var settings = SettingsStore().Load();
+        var season = new JsonFileStore<ChampionshipProgress>(Storage(), "championship.json", progress => progress.Sanitize()).Load();
+        var records = new JsonFileStore<QuickRecords>(Storage(), "records.json", loaded => loaded.Sanitize()).Load();
+
+        Assert.Equal(ControlScheme.Mouse, settings.Control);
+        Assert.Equal(ThemeId.Sunset, settings.Theme);
+        Assert.Equal(GarmentKind.SilkDress, settings.Quick.Garment);
+        Assert.Equal(2, season.Titles);
+        Assert.Equal(Discipline.Water, season.Next);
+        Assert.Equal(71.5f, season.Events[0].Score);
+        Assert.Equal(88.2f, records.BestOf(Scenery.Urban));
+    }
+
+    [Fact]
     public void Records_round_trip()
     {
-        var store = new JsonFileStore<QuickRecords>(FilePath("records.json"), records => records.Sanitize());
+        var store = new JsonFileStore<QuickRecords>(Storage(), "records.json", records => records.Sanitize());
         var records = new QuickRecords();
         records.Submit(Scenery.Rocky, 71.5f);
         store.Save(records);
@@ -319,7 +359,7 @@ public class SaveFolderTests : IDisposable
     public void Without_any_place_saves_are_temporary_but_still_work()
     {
         var folder = SaveFolder.Choose(new[] { () => string.Empty }, Place("temporary"));
-        var store = new JsonFileStore<GameSettings>(folder.PathOf("settings.json"));
+        var store = new JsonFileStore<GameSettings>(new FileSaves(folder), "settings.json");
 
         store.Save(new GameSettings { MusicVolume = 10 });
 

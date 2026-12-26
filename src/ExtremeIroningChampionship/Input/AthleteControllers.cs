@@ -18,6 +18,7 @@ public static class AthleteControllerFactory
     {
         ControlScheme.Mouse => new MouseAthleteController(input),
         ControlScheme.Gamepad => new GamePadAthleteController(input),
+        ControlScheme.Touch => new TouchAthleteController(input),
         _ => new KeyboardAthleteController(input),
     };
 }
@@ -81,14 +82,7 @@ public sealed class MouseAthleteController : IAthleteController
             return keys;
         }
 
-        // Only a direction is sent: the rules move the iron, so the mouse is never faster than the keys.
-        var cursor = IroningView.ScreenToCloth(_input.MousePosition);
-        var move = (cursor - station.Iron) / FullSpeedDistance;
-        if (move.LengthSquared() > 1f)
-        {
-            move = Vector2.Normalize(move);
-        }
-
+        var move = TowardsCursor(_input.MousePosition, station.Iron);
         var trick = keys.TrickPressed || _input.MiddleClicked;
         if (trick && keys.Move.Y != 0f)
         {
@@ -103,6 +97,44 @@ public sealed class MouseAthleteController : IAthleteController
             ActionHeld = keys.ActionHeld || _input.LeftHeld,
             TrickPressed = trick,
         };
+    }
+
+    /// <summary>
+    /// Direction from the iron to a cursor or a finger. Only a direction is sent: the rules move
+    /// the iron, so they are never faster than the keys.
+    /// </summary>
+    /// <param name="cursor">Position on the virtual screen.</param>
+    /// <param name="iron">Center of the iron, in cloth units.</param>
+    public static Vector2 TowardsCursor(Microsoft.Xna.Framework.Vector2 cursor, Vector2 iron)
+    {
+        var move = (IroningView.ScreenToCloth(cursor) - iron) / FullSpeedDistance;
+        return move.LengthSquared() > 1f ? Vector2.Normalize(move) : move;
+    }
+}
+
+/// <summary>Fingers on the screen (see <see cref="TouchAthlete"/>). A keyboard still works, if there is one.</summary>
+public sealed class TouchAthleteController : IAthleteController
+{
+    private readonly InputState _input;
+    private readonly KeyboardAthleteController _keyboard;
+
+    /// <summary>Creates the controller.</summary>
+    /// <param name="input">Shared input snapshot.</param>
+    public TouchAthleteController(InputState input)
+    {
+        _input = input;
+        _keyboard = new KeyboardAthleteController(input);
+    }
+
+    /// <summary>State of the fingers, which is also drawn.</summary>
+    public TouchAthlete Fingers { get; } = new();
+
+    /// <inheritdoc />
+    public AthleteCommand GetCommand(IPerformanceView view, float deltaSeconds)
+    {
+        // Read every step, even with a key down, or it would miss a finger that leaves.
+        var fingers = Fingers.Read(_input.Touches, view);
+        return _input.UsingTouch ? fingers : _keyboard.GetCommand(view, deltaSeconds);
     }
 }
 
